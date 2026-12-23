@@ -1,4 +1,4 @@
 interface:
   display_name: "回答透镜"
-  short_description: "按已有知识重组回答，用深空动效、可调图表和实例讲清复杂问题"
-  default_prompt: "用 $answer-lens 把上一条回答做成深空风格的交互导读，从我已知的概念出发，用一个可操作的例子讲清结论和依据。"
+  short_description: "按你的知识背景生成树状图解，跨学科拓展认知并用三道题检验理解"
+  default_prompt: "用 $answer-lens 结合我的知识背景，将上一条回答做成树状交互导读。若我要求认知拓展，请主动选一个新原理，附可靠来源和三道自测题。"

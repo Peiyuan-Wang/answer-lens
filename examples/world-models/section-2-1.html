@@ -1,0 +1,70 @@
+<div class="rig">
+<div class="rigTop"><span>推块实验　/　目标 6 cm</span><button>规划第一推 ↗</button></div>
+<svg class="machine" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 670 414" role="img" aria-label="机械臂推动积木。青色实心块表示模拟落点，橙色虚线框表示原预测，白线标出目标。">
+<defs>
+<linearGradient id="porcelain" x1=".3" y1="0" x2=".8" y2="1"><stop stop-color="#fff"/><stop offset=".25" stop-color="#cde1e5"/><stop offset=".67" stop-color="#92adb9"/><stop offset="1" stop-color="#557583"/></linearGradient>
+<linearGradient id="joint" x2=".45" y2="1"><stop stop-color="#48606f"/><stop offset=".4" stop-color="#223e4d"/><stop offset="1" stop-color="#071821"/></linearGradient>
+<linearGradient id="jade" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a2fff3"/><stop offset="1" stop-color="#21ab9e"/></linearGradient>
+<linearGradient id="metal"><stop stop-color="#527589"/><stop offset=".25" stop-color="#d0e4e8"/><stop offset=".4" stop-color="#91a9b3"/><stop offset="1" stop-color="#22404f"/></linearGradient>
+<radialGradient id="light"><stop stop-color="#89ffe8" stop-opacity=".35"/><stop offset="1" stop-color="#4ddfe0" stop-opacity="0"/></radialGradient>
+<pattern id="ticks" width="20" height="14" patternUnits="userSpaceOnUse" x="200" y="350"><path d="M0 0v8 M10 0v4" stroke="#7298a6"/></pattern>
+<g id="pivot">
+<circle r="44" fill="url(#porcelain)" stroke="#c2e0ec"/><circle r="36" fill="url(#joint)" stroke="#20333d" stroke-width="3"/>
+<circle r="29" fill="none" stroke="#78ffe6" stroke-width="3" stroke-dasharray="120 8 46 8"/>
+<circle r="22" fill="url(#metal)"/><circle r="17" fill="url(#joint)"/>
+<path d="M-7 0H7M0 -7V7" stroke="#9ebfc8" stroke-width="2"/>
+</g>
+</defs>
+<g fill="none" stroke="#96d8e2" stroke-opacity=".27">
+<path d="M12 260a260 260 0 0 1 426 -167M16 258a253 253 0 0 1 423 -153" stroke-dasharray="2 6"/>
+<path d="M45 260a225 225 0 0 1 399 -144 M440 112v-40h134"/>
+<path d="M16 54V30H40 M630 30H654V54 M16 367V391H40 M630 391H654V367"/>
+</g>
+<g font-family="monospace" font-size="14" fill="#8daab6" letter-spacing="2"><text id="stage" x="460" y="60">PUSH / 01</text></g>
+<path d="M27 344H638L659 311H48Z" fill="#233d49" stroke="#4f6b78"/>
+<path d="M27 344H638V352H27Z" fill="url(#joint)"/>
+<g stroke="#7ba0aa" opacity=".42"><path d="M70 319H650M50 330H645M200 344l20-33M280 344l20-33M360 344l20-33M440 344l20-33M520 344l20-33M600 344l20-33"/></g>
+<path d="M200 350H601V364H200Z" fill="url(#ticks)"/>
+<path d="M200 350H601" stroke="#81adba"/>
+<g fill="#a6c4ce" text-anchor="middle" font-size="16" font-family="monospace"><text x="200" y="381">0</text><text x="280" y="381">2</text><text x="360" y="381">4</text><text x="440" y="381" fill="white">6</text><text x="520" y="381">8</text><text x="600" y="381">10</text></g>
+<path d="M440 266V360" stroke="#f2fafa" stroke-width="2" stroke-dasharray="3 4"/>
+<path d="M433 260H447L440 268Z" fill="#fff"/>
+<ellipse cx="94" cy="330" rx="83" ry="12" fill="#071923" opacity=".72"/>
+<path d="M36 333V312L58 298L66 240H126L136 298L156 312V333Z" fill="url(#metal)" stroke="#678893"/>
+<path d="M54 298H137L147 306H45Z M32 323H160V333H32Z" fill="url(#joint)"/>
+<path d="M43 316H145" stroke="#71eedb" stroke-width="3"/>
+<path d="M76 238L153 90Q166 66 192 84L209 102L121 265Z" fill="#284b58" stroke="#799baa" stroke-width="2"/>
+<path d="M74 223L147 85L203 113L116 259Z" fill="url(#porcelain)"/>
+<g transform="translate(133 161) rotate(-61)"><rect x="-51" y="-19" rx="8" width="91" height="33" fill="#73909e" stroke="#d1e4eb"/><rect x="-44" y="-13" width="77" rx="3" height="19" fill="#153540"/><path d="M-37 -4H24" stroke="#67e6d7" stroke-width="3"/></g>
+<use href="#pivot" transform="translate(96 240)"/>
+<g id="reach">
+<path id="cable" fill="none" stroke="#07151f" stroke-width="12"/>
+<path id="cableHi" fill="none" stroke="#577d8f" stroke-width="2"/>
+<g id="boom">
+<rect id="rod" y="-23" width="160" height="47" rx="8" fill="url(#porcelain)" stroke="#abc2cc"/>
+<rect id="slot" y="4" x="10" width="140" height="13" rx="4" fill="#3b5360"/>
+<rect id="shell" y="-32" width="92" height="64" rx="12" fill="url(#porcelain)" stroke="#d8eef2"/>
+<path d="M44 -16V14M51 -16V14M58 -16V14" stroke="#4b636d" stroke-width="3"/>
+<path d="M68 -17H82V10H68Z" fill="#ec8955"/>
+</g>
+<use href="#pivot" transform="translate(179 83) scale(.94)"/>
+<g id="wrist">
+<rect x="-17" y="-6" width="34" height="68" rx="6" fill="url(#metal)"/>
+<rect x="-12" y="52" width="24" height="43" fill="url(#joint)" stroke="#5b8598"/>
+<path d="M-10 81H21V68H28V110H21V96H-10Z" fill="url(#porcelain)"/>
+<use href="#pivot" transform="scale(.7)"/>
+</g></g>
+<g id="box">
+<ellipse cy="0" rx="70" ry="15" fill="url(#light)"/>
+<path d="M-20 0H20V-40H-20Z" fill="url(#jade)" stroke="#a4fbed"/>
+<path d="M-20 -40L-11 -52H29L20 -40Z" fill="#befff0"/>
+<path d="M20 -40L29 -52V-12L20 0Z" fill="#138777"/>
+<path d="M-6 -20h12M0 -26v12" stroke="#074851" stroke-width="2"/>
+</g>
+<rect id="forecast" x="-22" y="290" width="44" height="46" rx="2" fill="#ff904615" stroke="#ffb379" stroke-dasharray="6 4" stroke-width="2.6"/>
+</svg>
+<div class="readout"><span>原预测 <b id="pred"></b></span><span>模拟落点 <b id="obs"></b></span><span>距目标 <b id="gap"></b></span></div>
+<div class="surface" role="group" aria-label="桌面"><button aria-pressed="true">粗糙</button><button aria-pressed="false">普通</button><button aria-pressed="false">光滑</button></div>
+<label class="push">推力指令 <output>3</output><input aria-label="推力指令" type="range" min="1" max="4" step=".5" value="3"></label>
+<div class="outcome"><p aria-live="polite"></p><button>校准再推 ↗</button></div>
+</div>

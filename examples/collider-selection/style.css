@@ -1,0 +1,29 @@
+body.report{--paper:#f6f3ec;--ink:#152824;--green:#006d5b;--quiet:#505e58;--pale:#e5eae2;--rule:#bac5bc}
+.report h1{font:600 clamp(32px,3.7vw,55px)/1.38 var(--serif);letter-spacing:-.04em}
+.report .hero{padding:34px 0 18px;border-bottom:none}
+.report .hero .cover{margin-top:26px}
+.report .intro{grid-template-columns:47fr 53fr;gap:4px 4%}
+.report .answer{font-size:clamp(18px,1.4vw,22px)}
+.lab{display:grid;grid-template-columns:43fr 57fr;align-items:center;gap:6%;background:#112e2b;color:#fffdf3;padding:26px 6% 30px}
+.matrix{display:grid;grid-template-columns:30px 1fr 1fr;align-items:center;justify-items:center;gap:10px 16px;font-size:14px;color:#c3d6cf}
+.dots{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;width:min(100%,150px);padding:12px 10px;border:1px solid #ffffff29;border-radius:5px}
+.dots i{width:clamp(9px,1.05vw,15px);aspect-ratio:1;border-radius:50%;justify-self:center;background:#fcaa77;transition:opacity .3s,transform .3s}
+.good i{background:#83e1c3}
+.excluded i{opacity:.13;transform:scale(.55)}
+.excluded{border-style:dashed}
+.gate,.pair{display:flex;gap:4px}
+.gate{border-bottom:1px solid #ffffff38}
+.gate button{font-size:15px;color:#d1e5de;flex:1;white-space:nowrap;padding:8px 0;border-bottom:2px solid transparent}
+.gate button[aria-pressed=true]{color:#93f6d4;background:none;border-color:currentColor;box-shadow:none}
+.pair{margin:26px 0 15px;gap:10px;color:#d0e1db;font-size:14px}
+.pair>div{flex:1}
+.pair b{font:normal clamp(46px,5vw,80px)/1.1 Georgia,serif;color:#fffaf0;display:block;letter-spacing:-.05em}
+.read p{min-height:3.4em;font-size:15px;color:#dae8e2;line-height:1.7}
+.report .branches{margin-top:12px;grid-template-columns:repeat(4,1fr);gap:18px}
+.report .branches a{gap:10px;padding:16px 0}
+.report .branches b{font-size:19px}
+.report .branches span{font-size:14px}
+.tree .node .source{font-size:14px;margin-top:15px}
+@media(max-width:1000px){.report .branches{grid-template-columns:repeat(2,1fr)}.lab{padding:22px 4%}.dots{gap:5px}}
+@media(max-width:760px){.lab{grid-template-columns:1fr;gap:18px}.matrix{width:min(340px,98%);margin:auto}.dots{gap:6px;padding:9px}.pair{margin:16px 0 10px}.read p{min-height:0}.report .hero{padding:22px 0 12px}.gate button,.pair{font-size:13px}.report h1{font-size:clamp(27px,8vw,40px)}}
+@media(prefers-reduced-motion:reduce){.dots i{transition:none}}

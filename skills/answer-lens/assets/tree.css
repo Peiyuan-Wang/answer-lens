@@ -1,0 +1,61 @@
+.tree .lensPage{outline:0}
+.tree .lensPage[hidden]{display:none}
+.barline:has(.atlas){position:relative}
+.barline .atlas,.ready .barline .prefs{font-size:14px;padding:0;border:0;margin:0}
+.barline .atlas summary,.barline .prefs summary{color:var(--ink);white-space:nowrap}
+.barline .atlas>div,.barline .prefs[open]{position:absolute;right:0;top:95%;width:min(400px,96%);max-height:72vh;overflow:auto;background:var(--paper);color:var(--ink);border:1px solid var(--rule);border-radius:10px;padding:18px 22px;box-shadow:0 14px 45px #0002;z-index:5;line-height:1.7}
+.barline .atlas a{color:var(--quiet);display:block;padding:6px 0}
+.barline .atlas a[aria-current]{color:var(--green);font-weight:700}
+.atlas ul{padding:0 0 0 17px;margin:0;list-style:none;border-left:1px solid var(--rule)}
+.atlas>div>ul{margin:4px 0 8px}
+.atlas>div>ul>li>a{font-weight:650;color:var(--ink)}
+.tree .node,.tree #overview>figure{width:min(100%,820px);margin:0 auto;padding-block:25px 48px;display:block}
+.studio .tree .node,.studio .tree #overview>figure{width:min(88%,840px)}
+.tree #overview>figure{padding:20px;margin:24px auto}
+.trail,.turn{display:flex;align-items:baseline;flex-wrap:wrap;color:var(--quiet);gap:4px 13px;font-size:15px}
+.trail{padding-bottom:18px;border-bottom:1px solid var(--rule);margin-bottom:28px}
+.turn{margin-top:36px;padding-top:18px;border-top:1px solid var(--rule);justify-content:space-between}
+.number,.branches small{font:500 14px/1.6 var(--mono,monospace);color:var(--green);letter-spacing:.09em}
+.tree .node h2{font-size:clamp(28px,3.5vw,46px);margin:8px 0 18px;line-height:1.32}
+.node>p,.node>.adaptive{font-size:clamp(18px,1.6vw,21px);line-height:1.86}
+.node>figure,.node>.depth:not(:empty){margin-top:28px}
+.branches{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(265px,100%),1fr));gap:12px;margin:32px auto 45px}
+.studio #overview>.branches{width:min(89%,1280px)}
+.branches a{display:flex;align-items:baseline;gap:15px;color:var(--ink);padding:22px 12px 26px;border-top:1px solid var(--rule);text-decoration:none;transition:background-color .2s,border-color .2s}
+.branches b{font-size:20px;font-weight:600}
+.branches span{display:block;color:var(--quiet);font-size:15px;margin-top:7px;line-height:1.7}
+.branches i{font:normal 21px/1 sans-serif;margin-left:auto;color:var(--green)}
+.branches a:hover,.branches a:focus-visible{background:var(--pale);border-color:var(--green)}
+.node .branches{display:block;margin:28px 0 0}
+.node .branches a{padding:16px 8px}
+.node .branches span{margin-top:3px}
+.essay .branches b,.report .branches b{font-family:var(--serif)}
+@media(max-width:850px){
+.barline:has(.atlas){gap:10px;flex-wrap:wrap;height:auto;padding-block:10px;justify-content:flex-end}
+.barline:has(.atlas) .brand:after{display:none}
+.barline:has(.atlas) .original{display:none}
+.barline .atlas,.ready .barline .prefs{font-size:13px}
+.barline:has(.atlas) .modes button{padding:5px 8px}
+.branches{display:block;margin:22px auto}
+.branches a{padding:15px 4px}
+.branches b{font-size:18px}
+.trail,.turn{font-size:14px;gap:4px 8px}
+}
+@media(max-width:420px){.barline:has(.atlas) .brand svg{display:none}}
+@media screen and (prefers-reduced-motion:no-preference){
+.ready .tree .lensPage:not([hidden]){animation:lensEnter .24s ease-out}
+@keyframes lensEnter{from{opacity:.5;transform:translateY(5px)}}
+}
+@media print{
+.tree .lensPage[hidden]{display:block}
+.tree .node{break-before:page}
+.turn,.branches i{display:none}
+}
+.jumpNode{position:absolute;right:4px;top:50%;transform:translateY(-50%);font:normal 20px/42px sans-serif;width:42px;text-align:center;border-radius:50%}
+.jumpNode span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.jumpNode:hover,.jumpNode:focus-visible{color:var(--paper);background:var(--green);text-decoration:none}
+.fork li:has(>.jumpNode)>:is(b,ul,p){padding-right:46px}
+.flow li:has(>.jumpNode){padding-right:44px}
+.flow li:has(>.jumpNode):not(:has(.term)) .jumpNode{inset:0;transform:none;width:auto;display:flex;align-items:center;justify-content:flex-end;padding-right:14px;border-radius:6px}
+.flow li:has(>.jumpNode):not(:has(.term)) .jumpNode:is(:hover,:focus-visible){background:transparent;outline:1px solid var(--green);color:var(--green)}
+@media(max-width:540px){.fork li:has(>.jumpNode)>:is(b,ul,p){padding-right:37px}.fork .jumpNode{right:0;width:36px}.trail{margin-bottom:16px;padding-bottom:12px}.tree .node{padding-top:14px}.node>figure{margin-top:18px}}

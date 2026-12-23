@@ -5,3 +5,7 @@ __pycache__/
 /answer-lens.json
 *.zip
 .env
+/learning/
+/outputs/
+/work/
+/*.html

@@ -1,0 +1,35 @@
+<a href="#s2-1" class="paths" aria-label="进入推块实验，比较三种推法的预测">
+<svg viewBox="0 0 660 400" role="img" aria-label="同一块积木的三种假想未来。普通桌面上，指令 2、3、4 分别预测移动 4、6、8 厘米。">
+<defs>
+ <linearGradient id="cubeA" x2="1" y2="1"><stop stop-color="#c4fff4"/><stop offset="1" stop-color="#55d8c1"/></linearGradient>
+ <linearGradient id="cubeB" x2="1" y2="1"><stop stop-color="#50cfbc"/><stop offset="1" stop-color="#0c594f"/></linearGradient>
+ <radialGradient id="shine"><stop stop-color="#59e8cd" stop-opacity=".5"/><stop offset="1" stop-color="#50e7cb" stop-opacity="0"/></radialGradient>
+ <g id="solid" stroke="#a0ffe8" stroke-width="1.4" stroke-linejoin="round">
+ <path d="M-48 -25L0 -50 48 -25 0 0Z" fill="url(#cubeA)"/>
+ <path d="M-48 -25V30L0 55V0Z" fill="url(#cubeB)"/>
+ <path d="M48 -25V30L0 55V0Z" fill="#147f77"/>
+ <path d="M-24 -12V43M24 -12V43M-24 -37L24 -12M24 -37L-24 -12M-48 3L0 28 48 3" opacity=".55" fill="none"/>
+ </g>
+ <g id="ghost" stroke="#94bfcf" stroke-width="1.6" fill="#345a6b" fill-opacity=".24">
+ <path d="M-48 -25L0 -50 48 -25 48 30 0 55 -48 30Z M-48 -25L0 0 48 -25 M0 0V55"/>
+ <path d="M-48 30L0 5 48 30M0 5V-50" stroke-dasharray="4 5"/>
+ </g>
+ <pattern id="floor" width="56" height="28" patternUnits="userSpaceOnUse"><path d="M0 14L28 0 56 14 28 28Z" fill="none" stroke="#66b5ca" stroke-opacity=".19"/></pattern>
+ <radialGradient id="fade"><stop stop-color="white"/><stop offset="1" stop-color="black"/></radialGradient>
+ <mask id="edges"><rect width="660" height="400" fill="url(#fade)"/></mask>
+</defs>
+<rect width="660" height="400" fill="url(#floor)" mask="url(#edges)"/>
+<g fill="none" stroke="#7ba9b9" stroke-width="1.7"><path d="M112 215H196Q232 215 253 168L270 128Q284 93 318 93H380M112 215H196Q232 215 253 262L270 302Q284 337 318 337H470" stroke-dasharray="5 7"/>
+<path d="M110 215H426" stroke="#63e9ce" stroke-width="2.7"/><path d="M340 208L355 215 340 222" stroke="#7cfde2" stroke-width="3"/></g>
+<ellipse cx="110" cy="243" rx="112" ry="50" fill="url(#shine)"/>
+<use href="#solid" transform="translate(110 186) scale(1.16)"/>
+<use href="#ghost" transform="translate(377 67) scale(.79)"/>
+<ellipse cx="430" cy="237" rx="121" ry="49" fill="url(#shine)"/>
+<use href="#solid" transform="translate(430 190) scale(.88)"/>
+<use href="#ghost" transform="translate(480 314) scale(.79)"/>
+<g fill="#b6d2df" font-size="17">
+<text x="78" y="295">同一起点</text><text x="202" y="122">轻推</text><text x="264" y="201" fill="#8bffdf">适中</text><text x="202" y="322">重推</text>
+<g font-family="monospace" font-size="24"><text x="445" y="78">4 cm</text><text x="502" y="200" fill="#8bffdf">6 cm</text><text x="543" y="323">8 cm</text></g>
+<text x="504" y="227" fill="#83d5c2" font-size="15">命中目标</text>
+</g></svg>
+<span>普通桌面上的三种预测　·　进入推块实验 ↗</span></a>

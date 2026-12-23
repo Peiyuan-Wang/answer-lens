@@ -35,20 +35,102 @@ def link(pair):
     return f'<a href="{plain(url)}" target="_blank" rel="noopener noreferrer">{plain(label)} ↗</a>'
 
 
-def build(data, profile=None, theme=None, scene=None, backdrop=None):
-    theme = theme or data.get("theme","cosmos")
-    scene = scene or data.get("scene","orbit")
-    check(theme in ("cosmos","paper"),"Theme must be cosmos or paper")
-    check(scene in ("orbit","eclipse","still"),"Scene must be orbit, eclipse or still")
+THEMES = ("auto", "studio", "report", "essay", "paper", "cosmos")
+
+
+def lesson_metadata(data):
+    info = data['lesson']
+    record = {k:info[k] for k in ('id','concept','field','level','aliases')}
+    record['title'] = data['title']
+    for k in ('concept','field','title'):
+        plain(record[k])
+    check(re.fullmatch('[a-z][a-z0-9-]{1,60}',info['id']), 'Use a short lowercase slug')
+    check(type(info['level']) is int and info['level'] in (1,2,3), 'Level must be 1, 2 or 3')
+    check(isinstance(info['aliases'],list), 'Aliases must be a list')
+    for x in info['aliases']:
+        plain(x)
+    questions = items(info['questions'])
+    check(len(questions)==3 and len({q['prompt'] for q in questions})==3, 'Write three different questions')
+    answers = []
+    for q in questions:
+        for k in ('prompt','hint','why'):
+            plain(q[k])
+        choices = items(q['options'])
+        check(2<=len(choices)<=5 and len(set(x.strip() for x in choices))==len(choices),'Use 2–5 distinct options')
+        for x in choices:
+            plain(x)
+        check(type(q['correct']) is int and 0<=q['correct']<len(choices),'Invalid answer index')
+        answers.append('ABCDE'[q['correct']])
+    record['answers'] = ''.join(answers)
+    record['sizes'] = [len(q['options']) for q in questions]
+    def refs(parts):
+        for part in parts:
+            for ref in part.get('sources',[]):
+                link(ref)
+                yield ref[1]
+            yield from refs(part.get('children',[]))
+    record['sources'] = sorted(set(refs(data['sections'])))
+    check(len(record['sources'])>=2, 'Provide at least two distinct checked sources near the claims')
+    return record
+
+
+def choose_theme(data, theme=None, scene=None):
+    """Use chart structure as a fallback. The author can choose a layout explicitly."""
+    selected = theme or data.get("theme", "auto")
+    check(selected in THEMES, "Unknown theme")
+    if selected != "auto":
+        return selected
+    if scene or (theme is None and data.get("scene") not in (None, "none")):
+        return "cosmos"  # legacy inputs that explicitly asked for a sky scene
+    vis = data.get("visual", {})
+    kinds = {view.get("type") for view in vis.get("views", [])}
+    if "scrub" in vis or kinds.intersection({"bars", "grid", "table"}):
+        return "report"
+    if "flow" in kinds or any("code" in b for part in data.get("sections", [])
+                               for b in part.get("body", []) if isinstance(b,dict)):
+        return "studio"
+    return "essay"
+
+
+def image_uri(path):
+    check(path.stat().st_size <= 8*1024*1024, "Image exceeds 8 MiB")
+    raw = path.read_bytes()
+    signatures = [(b"\xff\xd8\xff","jpeg"),(b"\x89PNG\r\n\x1a\n","png"),(b"RIFF","webp")]
+    kind = next((fmt for sig,fmt in signatures if raw.startswith(sig)), None)
+    check(kind and (kind!="webp" or raw[8:12]==b"WEBP"), "Use PNG, JPEG or WebP")
+    return "data:image/"+kind+";base64,"+b64encode(raw).decode("ascii")
+
+
+def build(data, profile=None, theme=None, scene=None, backdrop=None, design=None, images=None):
+    override = theme is not None
+    theme = choose_theme(data, theme, scene)
     space = theme == "cosmos"
+    if not space and override and scene is None:
+        scene = "none"
+    scene = scene or data.get("scene", "orbit" if space else "none")
+    check((space and scene in ("orbit","eclipse","still")) or
+          (not space and scene == "none"), "Use scene only with cosmos")
+    # Only the CLI caller can supply an authored extension, never the input data.
+    def extension(name):
+        if design is None:
+            return ""
+        file = Path(design) / name
+        return file.read_text(encoding="utf8") if file.is_file() else ""
+    if design is not None:
+        check(Path(design).is_dir() and (any(extension(x) for x in ("cover.html", "style.css", "script.js"))
+                                           or any(Path(design).glob("section-*.html"))),
+              "Design directory requires cover.html, section-N.html, style.css or script.js")
+    cover = extension("cover.html")
+    check(not (cover and (space or backdrop)), "Use one cover source")
     art = ""
     if backdrop:
-        check(space, "Use --backdrop with cosmos")
-        raw = Path(backdrop).read_bytes()
-        kind = next((fmt for sig,fmt in [(b"\xff\xd8\xff","jpeg"),(b"\x89PNG\r\n\x1a\n","png"),(b"RIFF","webp")] if raw.startswith(sig)),None)
-        check(kind and (kind!="webp" or raw[8:12]==b"WEBP") and len(raw)<=8*1024*1024,
-              "Use a PNG, JPEG or WebP image up to 8 MiB")
-        art = 'style="--art:url(data:image/'+kind+';base64,'+b64encode(raw).decode('ascii')+')"'
+        if not space:
+            plain(data.get("image_alt"))
+        uri = image_uri(Path(backdrop))
+        if space:
+            art = f'style="--art:url({uri})"'
+        else:
+            cover = f'<img class="coverImage" src="{uri}" alt="{plain(data["image_alt"])}">'
 
     en = data.get("lang", "zh") == "en"
     def tr(cn, eng):
@@ -102,9 +184,43 @@ def build(data, profile=None, theme=None, scene=None, backdrop=None):
 
     def diagram(d):
         kind = d["type"]
+        targets = d.get("targets")
+        if targets is not None:
+            check(tree and kind in ("flow","mindmap","decision") and
+                  isinstance(targets,list) and len(targets)==len(d["items"]) and
+                  all(v is None or (isinstance(v,str) and v in destinations) for v in targets),
+                  "Use one existing tree path or null for each diagram item")
+
+        def jump_link(i):
+            if not targets or not targets[i]:
+                return ""
+            target = targets[i]
+            return (f'<a class="jumpNode" href="#{target}">'
+                    f'<span>{tr("进入","Open")} {plain(destinations[target])}</span>↗</a>' )
+        if kind == "image":
+            name = d["file"]
+            check(images and isinstance(name,str) and name not in (".","..") and
+                  Path(name).name == name and not name.startswith("."),
+                  "Use --images and a single local filename")
+            path = Path(images) / name
+            check(not path.is_symlink() and path.is_file(), "Expected regular image file")
+            return (f'<img class="lensImage" src="{image_uri(path)}" loading="lazy" '
+                    f'alt="{plain(d["alt"])}">')
         rows = items(d["items"])
+        if kind in ("mindmap", "decision", "timeline"):
+            check(all(isinstance(r,list) and len(r)==2 for r in rows), "Expected label/value pairs")
+            if kind == "timeline":
+                return '<ol class="events">'+''.join(
+                    f'<li><b>{rich(a)}</b><span>{rich(b)}</span></li>' for a,b in rows)+'</ol>'
+            children = []
+            for a,b in rows:
+                content = ('<ul>'+''.join(f'<li>{rich(x)}</li>' for x in items(b))+'</ul>'
+                           if kind=="mindmap" else '<p>'+rich(b)+'</p>')
+                children.append(f'<li><b>{rich(a)}</b>{content}{jump_link(len(children))}</li>')
+            return (f'<div class="fork {kind}"><div>{rich(d["root"])}</div>'
+                    + '<ul>'+''.join(children)+'</ul></div>')
         if kind == "flow":
-            return '<ol class="flow">' + ''.join(f'<li>{rich(r)}</li>' for r in rows) + '</ol>'
+            return '<ol class="flow">' + ''.join(f'<li>{rich(r)}{jump_link(i)}</li>' for i,r in enumerate(rows)) + '</ol>'
         if kind == "table":
             check(all(isinstance(r, list) and len(r) == len(items(rows[0])) for r in rows),
                   "Table rows must have equal widths")
@@ -154,6 +270,8 @@ def build(data, profile=None, theme=None, scene=None, backdrop=None):
             return '<p>'+rich(b)+'</p>'
         check(len(b)==1, "Use one block type per object")
         k,v = next(iter(b.items()))
+        if k == "suggestion":
+            return f'<aside class="suggestion"><b>{tr("建议","Suggestion")}</b><p>{rich(v)}</p></aside>'
         if k == "example":
             return f'<aside><b>{tr("举个例子","Example")}</b><p>{rich(v)}</p></aside>'
         if k == "code":
@@ -167,19 +285,68 @@ def build(data, profile=None, theme=None, scene=None, backdrop=None):
             return f'<details><summary>{plain(title)}</summary><p>{rich(text)}</p></details>'
         raise ValueError(f"Unknown block: {k}")
 
-    nav, chapters = [], []
-    for n, part in enumerate(items(data["sections"]), 1):
-        head = plain(part["title"])
-        nav.append(f'<a href="#s{n}"><small>{n:02}</small>{head}</a>')
-        body = ''.join(block(b) for b in part.get("body", []))
+    def key_text(part):
         key = f'<p>{rich(part["key"])}</p>'
         if "if_known" in part:
             term, text = items(part["if_known"])
             check(term in glossary, f"Undefined prerequisite: {term}")
             key = (f'<div class="adaptive" data-id="{glossary[term][0]}">{key}'
                    f'<p hidden>{rich(text)}</p></div>')
-        chapters.append(f'<section id="s{n}"><h2>{head}</h2>{key}'
-                        f'<div class="depth">{body}</div></section>')
+        return key
+
+    sections = items(data["sections"])
+    lesson = data.get("lesson")
+    if lesson is not None:
+        lesson_metadata(data)
+        sections = sections + [dict(title=tr("三题自测","Check your understanding"),
+                                     summary=tr("辨认原理、推算结果、迁移应用","Principle, prediction, transfer"),
+                                     key=tr("先独立选答。需要时再展开提示，提交后查看解析。","Try first. Open a hint if needed, then check your answers."))]
+
+    def supplement(part):
+        refs = ''.join('<p class="source">'+link(pair)+'</p>' for pair in part.get('sources',[]))
+        if lesson is None or part is not sections[-1]:
+            return refs
+        fields=[]
+        for i,q in enumerate(lesson['questions']):
+            choices=''.join(f'<label><input required type="radio" name="q{i}" value="{a}"><b>{a}</b>{plain(t)}</label>'
+                            for a,t in zip("ABCDE",q["options"]))
+            correct="ABCDE"[q["correct"]]
+            fields.append(f'<fieldset data-answer="{correct}"><legend>{i+1}. {plain(q["prompt"])}</legend>'
+                          + choices + '<details><summary>'+tr('一点提示','Hint')+'</summary><p>'
+                          + plain(q["hint"])+'</p></details><div class="reason" hidden><b></b> '
+                          + plain(q["why"])+'</div></fieldset>')
+        return (f'<form class="quiz" data-lesson="{plain(lesson["id"])}">'+''.join(fields)
+                + '<button type="submit">'+tr('检查答案','Check answers')+'</button>'
+                + '<div class="result" aria-live="polite"></div><div class="receipt" hidden>'
+                + tr('离线页面不会自动回传。把这行发给回答透镜，下次选题可参考首次作答。','Offline only. Send this line to Answer Lens to inform future lessons.')
+                + '<code></code></div></form>')
+
+    mode = data.get("structure","auto")
+    check(mode in ("tree","article","auto"), "Unknown structure")
+    nested = any("children" in part for part in sections)
+    check(not (nested and mode=="article"), "Use tree for nested sections")
+    tree = nested or mode=="tree"
+    check(lesson is None or tree, "Use structure=tree for lessons")
+    def route(path):
+        return "s" + "-".join(map(str,path)) if path else "overview"
+
+    def collect(parts, path=()):
+        for n, part in enumerate(parts,1):
+            pos = path+(n,)
+            yield route(pos),part["title"]
+            if "children" in part:
+                yield from collect(items(part["children"]),pos)
+    destinations = dict(collect(sections)) if tree else {}
+    nav, chapters = [], []
+    if not tree:
+        for n, part in enumerate(sections, 1):
+            head = plain(part["title"])
+            nav.append(f'<a href="#s{n}"><small>{n:02}</small>{head}</a>')
+            body = ''.join(block(b) for b in part.get("body", []))
+            lead = figure(part["visual"]) if "visual" in part else ""
+            chapters.append(f'<section id="s{n}"><h2 data-index="{n:02}">{head}</h2>'
+                            + key_text(part) + lead + extension(f"section-{n}.html") + supplement(part)
+                            + f'<div class="depth">{body}</div></section>')
     extra, original = '', ''
     if glossary:
         defs = ''.join(f'<div id="{a}"><dt>{k}</dt><dd>{v}</dd></div>' for a,k,v in glossary.values())
@@ -193,11 +360,15 @@ def build(data, profile=None, theme=None, scene=None, backdrop=None):
                   +plain(data["original"])+'</div></section>')
     title = plain(data["title"])
     headline = title
-    if space and '\n' in title:
+    if (space or theme=="studio") and '\n' in title:
         first,last=title.split('\n',1)
         headline = first+'<br><em>'+last+'</em>'
-    elif space:
-        headline = re.sub(r'([0-9]+(?:\.[0-9]+)?%?)',r'<em>\1</em>',title,count=1)
+    elif theme == "report" or space:
+        raw_title = data["title"]
+        number = re.search(r"[0-9]+(?:[.][0-9]+)?%?", raw_title)
+        if number:
+            headline = (escape(raw_title[:number.start()]) + "<em>" + number.group()
+                        + "</em>" + escape(raw_title[number.end():]))
     visual = figure(data["visual"]) if "visual" in data else ""
     load = lambda name: (ASSETS/name).read_text(encoding="utf8")
     sky = ''
@@ -206,16 +377,91 @@ def build(data, profile=None, theme=None, scene=None, backdrop=None):
                + ('<div class="orbitControl"><button class="motion" aria-pressed="false">'
                   + tr("暂停星轨","Pause orbit")+'</button><span>'+tr("左右拖动星球","Drag to rotate")+'</span></div>'
                   if scene!="still" else ''))
-    return Template((ASSETS/"page.html").read_text(encoding="utf8")).substitute(
-        lang=tr('zh-CN','en'), title=plain(data["title"]), topic=plain(data["topic"]),
-        answer=rich(data["answer"]), why=rich(data["why"]), hero=visual if not space else '',
-        sky=sky, scene=scene, theme=theme, headline=headline, chart=visual if space else '',
-        jump=('<a class="jump" href="#reading">'+(tr("探索图解","Explore") if visual else tr("开始阅读","Read"))+' <span>↓</span></a>') if space else '',
-        nav=''.join(nav), chapters=''.join(chapters), extra=extra, original=original, prefs=prefs,
+    css = load("style.css")
+    js = load("reader.js")
+    if space:
+        css += load("cosmos.css")
+        js += "\n;" + load("orbit.js")
+    elif theme != "paper":
+        css += load("layouts.css")
+    feature = f'<div class="cover">{cover}</div>' if cover else ("" if space else visual)
+    chart = visual if space or cover else ""
+    if not tree and theme=="studio" and not feature:
+        feature = '<div class="map">' + ''.join(nav[:len(data["sections"])]) + '</div>'
+    jump = ""
+    if not tree and (space or theme=="studio"):
+        label = plain(data.get("jump",tr("探索图解","Explore") if chart else tr("开始阅读","Read")))
+        jump = f'<a class="jump" href="#reading">{label} <span>↓</span></a>'
+    tools = ""
+    if tree:
+        css += "\n" + load("tree.css")
+        js += "\n;" + load("tree.js")
+        overview = tr("总览","Overview")
+        pages = []
+
+        def branches(parts, path=(), parents=()):
+            links, outline = [], []
+            for n, part in enumerate(parts,1):
+                pos = path+(n,)
+                ident = route(pos)
+                number = ".".join(f"{i:02}" for i in pos)
+                head = plain(part["title"])
+                summary = '<span>'+plain(part["summary"])+'</span>' if "summary" in part else ''
+                links.append(f'<a data-child href="#{ident}"><small>{n:02}</small><div><b>{head}</b>{summary}</div>'
+                             '<i aria-hidden="true">↗</i></a>')
+                idx = len(pages)
+                pages.append("")
+                child, subtree = ("","")
+                if "children" in part:
+                    child, subtree = branches(items(part["children"]),pos,parents+((ident,head),))
+                outline.append(f'<li><a href="#{ident}">{head}</a>{subtree}</li>')
+                trail = ''.join(f'<a href="#{anchor}">{label}</a> / '
+                                for anchor,label in (("overview",overview),)+parents)
+                crumbs = f'<div class="trail">{trail}<span aria-current="page">{head}</span></div>'
+                body = ''.join(block(b) for b in part.get("body",[]))
+                lead = figure(part["visual"]) if "visual" in part else ""
+                custom = extension("section-"+ident[1:]+".html")
+                up = f'<a href="#{route(path)}">↑ {tr("返回上层","Parent")}</a>'
+                other = ""
+                if n < len(parts):
+                    other = f'<a href="#{route(path+(n+1,))}">{plain(parts[n]["title"])} →</a>'
+                pages[idx] = (f'<article class="lensPage node" id="{ident}" tabindex="-1">'
+                              + crumbs + f'<div class="number">{number}</div><h2>{head}</h2>'
+                              + key_text(part) + lead + custom + supplement(part) + child
+                              + f'<div class="depth">{body}</div><div class="turn">{up}{other}</div></article>')
+            return ('<div class="branches">'+''.join(links)+'</div>', '<ul>'+''.join(outline)+'</ul>')
+
+        branches_html, outline = branches(sections)
+        tools = ('<details class="atlas"><summary>'+tr("知识树","Map")+'</summary>'
+                 + '<div><a href="#overview">'+overview+'</a>'+outline+''.join(nav)+'</div></details>')
+        if prefs:
+            tools += prefs.replace(tr("按概念调整解释","Adjust explanations"),tr("偏好","Settings"))
+            prefs = ""
+        if glossary:
+            extra = extra.replace('<section id="terms">','<section id="terms" class="lensPage node" tabindex="-1">')
+        if original:
+            extra = extra.replace('<section id="original">','<section id="original" class="lensPage node" tabindex="-1">')
+        content = ('<div class="lensPage" id="overview" tabindex="-1">$intro'
+                   + chart + branches_html + '</div>'+''.join(pages)+extra)
+    else:
+        content = ('$intro<div class="layout" id="reading"><nav><b>'+tr("阅读路线","Outline")+'</b>'
+                   + ''.join(nav)+'</nav><article>'+chart+''.join(chapters)+extra+'</article></div>')
+    if lesson is not None:
+        css += "\n" + load("quiz.css")
+        js += "\n;" + load("quiz.js")
+    if design:
+        css += "\n" + extension("style.css")
+        js += "\n;" + extension("script.js")
+    intro = (f'<div class="hero">{sky}<div class="intro"><div class="topic">{plain(data["topic"])}</div>'
+             + f'<h1>{headline}</h1><p class="answer">{rich(data["answer"])}</p>'
+             + f'<p class="why">{rich(data["why"])}</p><div class="actions">{jump}{prefs}</div></div>{feature}</div>')
+    return Template(load("page.html")).substitute(
+        lang=tr('zh-CN','en'), title=title, scene=scene, theme=theme, original=original,
+        content=content.replace("$intro",intro,1), tools=tools, tree=' class="tree wrap"' if tree else ' class="wrap"',
         brand=tr("回答透镜","Answer Lens"), outline=tr("阅读路线","Outline"),
         brief=tr("速读","Brief"), full=tr("精读","Full"), back=tr("回到开头","Back to top"),
-        close=tr('关闭','Close'), css=load("style.css")+(load("cosmos.css") if space else ""),
-        js=load("reader.js")+("\n;"+load("orbit.js") if space else ""))
+        close=tr('关闭','Close'), css=css, js=js)
+
 
 
 if __name__ == "__main__":
@@ -223,15 +469,17 @@ if __name__ == "__main__":
     parser.add_argument("input", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--profile", type=Path, help="Optional exported, domain-specific preferences")
-    parser.add_argument("--theme",choices=["cosmos","paper"])
+    parser.add_argument("--theme",choices=THEMES)
     parser.add_argument("--scene",choices=["orbit","eclipse","still"])
-    parser.add_argument("--backdrop",type=Path,help="Optional local background image for cosmos")
+    parser.add_argument("--design",type=Path,help="Local, trusted custom cover, styles and JS. Review before use.")
+    parser.add_argument("--images",type=Path,help="Approved folder of local images for visual blocks")
+    parser.add_argument("--backdrop",type=Path,help="Optional local cover image (JSON image_alt required except cosmos)")
     args = parser.parse_args()
     try:
         check(args.output.suffix.lower()=='.html' and args.output.resolve()!=args.input.resolve(),
               "Provide a separate .html output")
         profile = json.loads(args.profile.read_text(encoding="utf-8")) if args.profile else None
-        page = build(json.loads(args.input.read_text(encoding="utf-8")), profile, args.theme, args.scene, args.backdrop)
+        page = build(json.loads(args.input.read_text(encoding="utf-8")), profile, args.theme, args.scene, args.backdrop, args.design, args.images)
         args.output.write_text(page, encoding="utf-8")
         print(args.output)
     except (KeyError, TypeError, ValueError, AttributeError, OSError, OverflowError) as exc:

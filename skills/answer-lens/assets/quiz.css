@@ -1,0 +1,13 @@
+.quiz fieldset{padding:12px 0 0;border:0;margin:32px 0;min-width:0}
+.quiz legend{font-weight:650;font-size:19px;line-height:1.7;padding:0}
+.quiz label{display:flex;align-items:baseline;gap:12px;padding:11px 15px;cursor:pointer;border:1px solid var(--rule);border-radius:5px;margin-bottom:8px;line-height:1.6}
+.quiz label:hover,.quiz label:has(:checked){background:var(--pale);border-color:var(--green)}
+.quiz label b{font-family:monospace;color:var(--green)}
+.quiz input{accent-color:var(--green);margin:0;flex-shrink:0}
+.quiz details{padding:6px 0;border:0}
+.quiz button{padding:10px 22px;border-radius:5px;background:var(--green);color:var(--paper);font-weight:650}
+.quiz .reason,.quiz .receipt{margin-top:14px;padding:14px 18px;background:var(--pale);line-height:1.7}
+.quiz .reason b,.quiz .result{color:var(--green);margin-right:8px}
+.quiz .result{font-weight:650;margin-top:16px}
+.quiz .receipt{font-size:15px}
+.quiz code{display:block;margin-top:9px;user-select:all;font-size:17px}
