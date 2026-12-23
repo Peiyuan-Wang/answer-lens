@@ -11,6 +11,7 @@ import sys
 
 from render import build, check, lesson_metadata
 from audit import Audit
+import catalog
 
 
 def norm(value):
@@ -55,6 +56,7 @@ def main():
         p=sub.add_parser(action)
         p.add_argument('input',type=Path)
         p.add_argument('output',type=Path)
+        p.add_argument('--node',help='Stable node ID from taxonomy.json for a local article')
         for name in ('design','profile','images','backdrop'):
             p.add_argument('--'+name,type=Path)
         if action=='issue':
@@ -87,7 +89,12 @@ def main():
     record=lesson_metadata(data)
     check_new(history,record,today if daily else None)
     profile=json.loads(args.profile.read_text(encoding='utf8')) if args.profile else None
-    html=build(data,profile=profile,design=args.design,images=args.images,backdrop=args.backdrop)
+    library_path=catalog.trail(args.library,args.node) if args.node else None
+    if library_path:
+        record['node']=args.node
+    check(args.output.name.lower() not in catalog.INDEX_NAMES,'Reserved library index name')
+    html=build(data,profile=profile,design=args.design,images=args.images,backdrop=args.backdrop,
+               library_path=library_path)
     report=Audit()
     report.feed(html)
     errors=report.finish()
@@ -96,11 +103,16 @@ def main():
     args.output.parent.mkdir(parents=True,exist_ok=True)
     if args.command=='issue':
         path.parent.mkdir(parents=True,exist_ok=True)
+        record.update(day=today,file=args.output.name)
+        if library_path:
+            rows=catalog.index(args.library,history+[record],args.output.parent,pending=args.output.name)
+            documents=catalog.pages(rows)
         with args.output.open('x',encoding='utf8') as out:
             out.write(html)
-        record.update(day=today,file=args.output.name)
         history.append(record)
         save(path,history)
+        if library_path:
+            catalog.publish(args.output.parent,documents)
     else:
         check(not any(r.get('file')==args.output.name for r in history),'Preview into a separate file')
         args.output.write_text(html,encoding='utf8')

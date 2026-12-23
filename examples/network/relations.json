@@ -1,0 +1,10 @@
+{
+  "start":"value-info",
+  "links":[
+    {"left":"value-info","right":"world","type":"预测","reverse":"应用","question":"模型预测能帮巡检车算出什么？","why":"世界模型可以预测直穿和绕行的后果。比较看报告前后的最佳选路，还要知道报告的可靠性与扫描成本。"},
+    {"left":"value-info","right":"metrics","type":"辨析","question":"判对率高，值得等的时间就长吗？","why":"分类指标描述报告对错。信息价值还取决于报告能否改变行动和选错路线的代价。"},
+    {"left":"value-info","right":"planning","type":"应用","reverse":"权衡","question":"什么时候要在计划中加入一次观测？","why":"比较立即出发和先扫描再选路的总用时。假设路况不变，只有预期节省的行驶时间超过等待成本，扫描才会严格改善平均用时。"},
+    {"left":"metrics","right":"collider","type":"样本","reverse":"评估","question":"只在入选样本上评估，能说明整体表现吗？","why":"若速度和精度共同影响入选，筛选可能改变两者的关联。解读指标时需要说明评估覆盖了哪些样本。"},
+    {"left":"world","right":"planning","type":"应用","reverse":"预测","question":"推演出结果后，如何选择动作？","why":"模型估计候选动作的后果，规划还需要目标和约束来比较这些后果。"}
+  ]
+}

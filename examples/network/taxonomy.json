@@ -1,0 +1,14 @@
+{
+  "nodes": [
+    {"id":"home","parent":null,"title":"知识库","question":"怎样让机器人利用证据选择路线？","basis":"这组示例按任务分。先判断数据能说明什么，再预测行动的后果，最后权衡不同选择。"},
+    {"id":"evidence","parent":"home","title":"证据评估","question":"观测到的数字能支持什么判断？","basis":"分别检查样本是如何选出的，以及模型在这些样本上如何计分。"},
+    {"id":"collider","parent":"evidence","title":"对撞点偏差","question":"只看符合入选条件的样本会引入怎样的关联？"},
+    {"id":"metrics","parent":"evidence","title":"分类指标","question":"从准确率、召回率和精确率分别能看出什么？"},
+    {"id":"prediction","parent":"home","title":"预测与规划","question":"执行不同动作会怎样？","basis":"按所求的输出区分。模型给出后果预测，规划器给出行动方案。"},
+    {"id":"world","parent":"prediction","title":"世界模型","question":"给定当前状态和动作，怎样推演下一步？"},
+    {"id":"planning","parent":"prediction","title":"规划与决策","question":"怎样从预测结果中选出行动序列？"},
+    {"id":"decision","parent":"home","title":"决策理论","question":"行动的结果不确定，怎样比较选项？","basis":"按行动前能否补充信息来分。先用已有证据比较行动，再判断额外观测能带来多少改善。"},
+    {"id":"expected-utility","parent":"decision","title":"期望效用","question":"已知不同结果的概率和效用，如何给候选行动排序？"},
+    {"id":"value-info","parent":"decision","title":"信息价值","question":"行动前再测一次，能把决策改善多少？","aliases":["VOI","value of information"]}
+  ]
+}

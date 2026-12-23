@@ -1,14 +1,48 @@
 .tree .lensPage{outline:0}
 .tree .lensPage[hidden]{display:none}
-.barline:has(.atlas){position:relative}
-.barline .atlas,.ready .barline .prefs{font-size:14px;padding:0;border:0;margin:0}
-.barline .atlas summary,.barline .prefs summary{color:var(--ink);white-space:nowrap}
-.barline .atlas>div,.barline .prefs[open]{position:absolute;right:0;top:95%;width:min(400px,96%);max-height:72vh;overflow:auto;background:var(--paper);color:var(--ink);border:1px solid var(--rule);border-radius:10px;padding:18px 22px;box-shadow:0 14px 45px #0002;z-index:5;line-height:1.7}
-.barline .atlas a{color:var(--quiet);display:block;padding:6px 0}
-.barline .atlas a[aria-current]{color:var(--green);font-weight:700}
-.atlas ul{padding:0 0 0 17px;margin:0;list-style:none;border-left:1px solid var(--rule)}
-.atlas>div>ul{margin:4px 0 8px}
-.atlas>div>ul>li>a{font-weight:650;color:var(--ink)}
+.barline:has(.folderToggle){position:relative}
+.ready .barline .folderToggle,.ready .barline .prefs{font-size:14px;padding:0;border:0;margin:0}
+.barline .prefs summary{color:var(--ink);white-space:nowrap}
+.barline .prefs[open]{position:absolute;right:0;top:95%;width:min(400px,96%);max-height:72vh;overflow:auto;background:var(--paper);color:var(--ink);border:1px solid var(--rule);border-radius:10px;padding:18px 22px;box-shadow:0 14px 45px #0002;z-index:5;line-height:1.7}
+.folderBar,.folderToggle{display:none}
+@media screen{
+.ready .tree .topic,.ready .tree .trail{display:none}
+.ready.report .tree h1{grid-row:1/4}
+.ready .folderToggle,.ready .folderBar{display:block;font-size:14px;padding:0}
+.ready .folderBar{position:relative;border-top:1px solid var(--rule)}
+.folderBar svg{width:18px;height:18px;flex:none;color:var(--green)}
+.folderBar button,.folderPath a{display:inline-flex;align-items:center;padding:0;min-height:36px;border-radius:6px}
+.folderBar :focus-visible{outline-offset:-2px}
+.folderPath{display:flex;flex-wrap:wrap;align-items:center;max-height:84px;overflow:auto;padding-block:5px;gap:2px 0}
+.folderPath>span{display:flex;align-items:center;max-width:100%;color:var(--quiet);font-weight:550}
+.folderPath>span+span:before{content:"/";margin:0 10px;color:var(--quiet);opacity:.55}
+.folderPath>span[aria-current]{color:var(--green);font-weight:700}
+.folderPath a,.folderPath button{color:inherit;min-width:0;padding:0 6px;gap:7px;letter-spacing:.035em}
+.folderPath button:has(+a){min-width:32px;justify-content:center;padding:0}
+.folderPath :is(a,button) span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.folderPath button svg+span+svg{width:14px;transform:rotate(90deg);transition:transform .15s}
+.folderPath button[aria-expanded=true] svg:last-child:not(:only-child){transform:rotate(-90deg)}
+.folderPath :is(a,button):hover,.folderPath button[aria-expanded=true],.folderRow:hover,.folderRow:has([aria-current]){background:var(--pale);color:var(--green);text-decoration:none}
+.folderRow:has([aria-current]){font-weight:700;box-shadow:inset 3px 0 var(--green)}
+.atlas{position:absolute;top:calc(100% + 5px);width:min(450px,100%);max-height:min(62vh,calc(100dvh - 180px));overflow:auto;overscroll-behavior:contain;background:var(--paper);border:1px solid var(--rule);border-radius:12px;padding:10px;box-shadow:0 12px 40px #102c2626;line-height:1.55}
+.atlas ul{margin:0;padding:0;list-style:none}
+.atlas li>ul{margin-left:17px;padding-left:9px;border-left:1px solid var(--rule)}
+.folderRow{display:flex;align-items:center;border-radius:6px}
+.folderRow>:first-child{flex:0 0 48px;display:flex;align-items:center;gap:2px;justify-content:center;align-self:stretch}
+.folderRow svg:first-child{width:15px;transition:transform .15s}
+.folderRow [aria-expanded=true] svg:first-child{transform:rotate(90deg)}
+.folderRow>:last-child{flex:auto;text-align:left;padding:9px 7px;color:inherit;overflow-wrap:anywhere}
+.folderRow span svg{color:var(--quiet)}
+.ready .tree dl div{scroll-margin-top:170px}
+@media(max-width:600px){
+.ready .folderBar{font-size:13px}
+.folderPath>span+span:before{margin-inline:4px}
+.folderPath :is(a,button){gap:4px;letter-spacing:0;padding-inline:4px}
+.atlas{font-size:14px;padding:6px}
+.atlas li>ul{margin-left:12px;padding-left:5px}
+.folderRow>:last-child{padding:11px 4px}
+}
+}
 .tree .node,.tree #overview>figure{width:min(100%,820px);margin:0 auto;padding-block:25px 48px;display:block}
 .studio .tree .node,.studio .tree #overview>figure{width:min(88%,840px)}
 .tree #overview>figure{padding:20px;margin:24px auto}
@@ -31,17 +65,17 @@
 .node .branches span{margin-top:3px}
 .essay .branches b,.report .branches b{font-family:var(--serif)}
 @media(max-width:850px){
-.barline:has(.atlas){gap:10px;flex-wrap:wrap;height:auto;padding-block:10px;justify-content:flex-end}
-.barline:has(.atlas) .brand:after{display:none}
-.barline:has(.atlas) .original{display:none}
-.barline .atlas,.ready .barline .prefs{font-size:13px}
-.barline:has(.atlas) .modes button{padding:5px 8px}
+.barline:has(.folderToggle){gap:10px;flex-wrap:wrap;height:auto;padding-block:10px;justify-content:flex-end}
+.barline:has(.folderToggle) .brand:after{display:none}
+.barline:has(.folderToggle) .original{display:none}
+.ready .barline .folderToggle,.ready .barline .prefs{font-size:13px}
+.barline:has(.folderToggle) .modes button{padding:5px 8px}
 .branches{display:block;margin:22px auto}
 .branches a{padding:15px 4px}
 .branches b{font-size:18px}
 .trail,.turn{font-size:14px;gap:4px 8px}
 }
-@media(max-width:420px){.barline:has(.atlas) .brand svg{display:none}}
+@media(max-width:420px){.barline:has(.folderToggle) .brand svg{display:none}}
 @media screen and (prefers-reduced-motion:no-preference){
 .ready .tree .lensPage:not([hidden]){animation:lensEnter .24s ease-out}
 @keyframes lensEnter{from{opacity:.5;transform:translateY(5px)}}
@@ -59,3 +93,48 @@
 .flow li:has(>.jumpNode):not(:has(.term)) .jumpNode{inset:0;transform:none;width:auto;display:flex;align-items:center;justify-content:flex-end;padding-right:14px;border-radius:6px}
 .flow li:has(>.jumpNode):not(:has(.term)) .jumpNode:is(:hover,:focus-visible){background:transparent;outline:1px solid var(--green);color:var(--green)}
 @media(max-width:540px){.fork li:has(>.jumpNode)>:is(b,ul,p){padding-right:37px}.fork .jumpNode{right:0;width:36px}.trail{margin-bottom:16px;padding-bottom:12px}.tree .node{padding-top:14px}.node>figure{margin-top:18px}}
+/* The question, the reason for decomposing it, and its direct answers. */
+.tree .basis{font-size:16px;font-weight:550;line-height:1.65;margin:26px 0 0;padding:12px 0;border-top:1px solid var(--rule)}
+.tree .branches.logic{margin-block:0 22px;gap:0;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr))}
+.tree .branches.logic a{display:block;padding:12px 18px 10px;border-top:0;border-left:1px solid var(--rule);position:relative}
+.tree .branches.logic a:before{content:"";position:absolute;top:24px;left:-1px;width:11px;border-top:1px solid var(--green)}
+.tree .branches.logic a:hover{border-color:var(--green)}
+.tree .branches.logic small{display:block;font:650 13px/1.6 var(--sans,sans-serif);margin-bottom:4px}
+.tree .branches.logic b{display:block;line-height:1.48;font-size:19px}
+.tree .branches.logic span{font-size:14px;line-height:1.6;margin-top:5px}
+.tree .context{font-size:15px;line-height:1.7;padding:2px 14px;border-left:2px solid var(--green);color:var(--quiet);margin:0 0 22px}
+.tree .context a{display:block;font-weight:600}
+.tree .aidLinks{margin-block:14px 32px;text-align:right;font-size:15px;font-weight:650}
+.studio #overview>.basis,.studio #overview>.aidLinks{width:min(89%,1280px);margin-inline:auto}
+.atlas{width:min(565px,100%);max-height:min(76vh,calc(100dvh - 180px))}
+.atlas .root>.folderRow a{font-weight:700;font-size:18px;line-height:1.45}
+.atlas .basis{margin:2px 0 6px 24px;padding:6px 12px;border-left:2px solid var(--green);color:var(--quiet);font-size:14px}
+.atlas .folderRow a{font-weight:600}
+.atlas .folderRow small,.atlas .aidTitle{display:block;font-size:12px;font-weight:650;color:var(--green);letter-spacing:.05em}
+.atlas .folderRow .purpose{display:block;font-size:13px;color:var(--quiet);font-weight:400;line-height:1.5;margin-top:2px}
+.atlas .folderRow:has([aria-expanded=true]) .purpose{display:none}
+.atlas .folderRow:has(small){align-items:flex-start}
+.atlas .folderRow:has(small)>:first-child{align-self:start;margin-top:10px}
+.atlas .folderRow:has(small)>span:first-child{margin-top:19px}
+.atlas .folderRow:has(small)>a{font-size:15px}
+.atlas .root ul ul .folderRow:has(small)>a{font-size:14px;font-weight:500}
+.atlas .root ul ul{border-left-color:var(--green);margin-left:26px}
+.atlas .aidTitle{margin:8px 8px 0;padding:10px 0 2px;border-top:1px solid var(--rule);color:var(--quiet)}
+.atlas .aidTitle+ul{display:flex;flex-wrap:wrap}
+.atlas .aidTitle+ul .folderRow>span{display:none}
+.atlas .aidTitle+ul a{font-size:14px;padding:7px 12px;color:var(--green)}
+@media(max-width:850px){
+.tree .branches.logic a{padding:8px 8px 10px 17px}
+.tree .branches.logic a:before{top:18px}
+.tree .branches.logic b{font-size:17px}
+.tree .basis{font-size:15px;margin-top:18px}
+.atlas .root>.folderRow a{font-size:16px}
+.atlas .folderRow>:first-child{flex-basis:39px}
+.atlas .root ul ul{margin-left:12px}
+.atlas .basis{font-size:13px;margin-left:14px}
+}
+
+@media screen and (max-width:850px){
+.folderPath span[data-brief]{font-size:0;letter-spacing:0}
+.folderPath span[data-brief]:after{content:attr(data-brief);font-size:13px}
+}

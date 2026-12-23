@@ -101,7 +101,7 @@ def image_uri(path):
     return "data:image/"+kind+";base64,"+b64encode(raw).decode("ascii")
 
 
-def build(data, profile=None, theme=None, scene=None, backdrop=None, design=None, images=None):
+def build(data, profile=None, theme=None, scene=None, backdrop=None, design=None, images=None, library_path=None):
     override = theme is not None
     theme = choose_theme(data, theme, scene)
     space = theme == "cosmos"
@@ -392,29 +392,57 @@ def build(data, profile=None, theme=None, scene=None, backdrop=None, design=None
     if not tree and (space or theme=="studio"):
         label = plain(data.get("jump",tr("探索图解","Explore") if chart else tr("开始阅读","Read")))
         jump = f'<a class="jump" href="#reading">{label} <span>↓</span></a>'
-    tools = ""
+    tools = folderbar = roadmap = ""
     if tree:
         css += "\n" + load("tree.css")
         js += "\n;" + load("tree.js")
         overview = tr("总览","Overview")
         pages = []
 
-        def branches(parts, path=(), parents=()):
+        structured = "split" in data
+        aids, aid_links = [], []
+        def branches(parts, parent, path=(), parents=()):
             links, outline = [], []
+            if structured:
+                check("split" in parent, f"{route(path)} needs a reason for its subtopics (split)")
+            split = plain(parent["split"]) if structured else ""
+            parent_title = plain(parent["title"]).replace("\n",tr(""," "))
             for n, part in enumerate(parts,1):
                 pos = path+(n,)
                 ident = route(pos)
                 number = ".".join(f"{i:02}" for i in pos)
                 head = plain(part["title"])
                 summary = '<span>'+plain(part["summary"])+'</span>' if "summary" in part else ''
-                links.append(f'<a data-child href="#{ident}"><small>{n:02}</small><div><b>{head}</b>{summary}</div>'
-                             '<i aria-hidden="true">↗</i></a>')
+                aid = lesson is not None and part is sections[-1]
+                badge, context = ("" if aid else number), ""
+                if structured and not aid:
+                    check("role" in part and "summary" in part, f"{ident} needs a role and summary")
+                    role = plain(part["role"])
+                    reason = plain(part.get("summary"))
+                    check("children" in part or "split" not in part, "Only parents can have a split")
+                    badge = f'{number}　{role}'
+                    context = (f'<div class="context"><a href="#{route(path)}">↑ {parent_title}</a>'
+                               f'<div>{reason}</div></div>')
+                if aid:
+                    aids.append(f'<a href="#{ident}">{head}</a>')
+                    aid_links.append(f'<a data-child href="#{ident}">{head} ↗</a>')
+                elif structured:
+                    links.append(f'<a data-child href="#{ident}"><small>{badge} ↗</small><b>{head}</b>{summary}</a>')
+                else:
+                    links.append(f'<a data-child href="#{ident}"><small>{n:02}</small><div><b>{head}</b>{summary}</div>'
+                                 '<i aria-hidden="true">↗</i></a>')
                 idx = len(pages)
                 pages.append("")
                 child, subtree = ("","")
                 if "children" in part:
-                    child, subtree = branches(items(part["children"]),pos,parents+((ident,head),))
-                outline.append(f'<li><a href="#{ident}">{head}</a>{subtree}</li>')
+                    child, subtree = branches(items(part["children"]),part,pos,parents+((ident,head),))
+                if not aid:
+                    label = f'<small>{badge}</small>' if structured else ''
+                    note = f'<span class="purpose">{reason}</span>' if structured else ''
+                    basis = '<div class="basis">'+plain(part["split"])+'</div>' if structured and subtree else ''
+                    short = f' data-brief="{role}"' if structured else ''
+                    outline.append(f'<li><a href="#{ident}" data-label="{head}" aria-label="{head}"{short}>'
+                                   f'{label}{head}{note}</a>{basis}{subtree}</li>')
                 trail = ''.join(f'<a href="#{anchor}">{label}</a> / '
                                 for anchor,label in (("overview",overview),)+parents)
                 crumbs = f'<div class="trail">{trail}<span aria-current="page">{head}</span></div>'
@@ -426,14 +454,42 @@ def build(data, profile=None, theme=None, scene=None, backdrop=None, design=None
                 if n < len(parts):
                     other = f'<a href="#{route(path+(n+1,))}">{plain(parts[n]["title"])} →</a>'
                 pages[idx] = (f'<article class="lensPage node" id="{ident}" tabindex="-1">'
-                              + crumbs + f'<div class="number">{number}</div><h2>{head}</h2>'
+                              + crumbs + f'<div class="number">{badge}</div><h2>{head}</h2>' + context
                               + key_text(part) + lead + custom + supplement(part) + child
                               + f'<div class="depth">{body}</div><div class="turn">{up}{other}</div></article>')
-            return ('<div class="branches">'+''.join(links)+'</div>', '<ul>'+''.join(outline)+'</ul>')
+            mark = '<div class="basis">'+split+'</div>' if structured else ''
+            kind = 'branches logic' if structured else 'branches'
+            return (mark + f'<div class="{kind}">'+''.join(links)+'</div>', '<ul>'+''.join(outline)+'</ul>')
 
-        branches_html, outline = branches(sections)
-        tools = ('<details class="atlas"><summary>'+tr("知识树","Map")+'</summary>'
-                 + '<div><a href="#overview">'+overview+'</a>'+outline+''.join(nav)+'</div></details>')
+        branches_html, outline = branches(sections,data)
+        if structured and theme == "report":
+            roadmap, branches_html = branches_html, ""
+        # Use one outline for both the folder menu and the current path.
+        labels = [plain(label) for label in items(data["topic_path"])] if "topic_path" in data else [
+            plain(label) for label in re.split(r"\s+[/／]\s+", data["topic"].strip())]
+        if lesson and "topic_path" not in data:
+            field = plain(lesson["field"])
+            if re.fullmatch(re.escape(field) + r"\s+\d+", labels[-1]):
+                labels[-1] = field
+        if library_path:
+            labels = [plain(library_path[-1][1])]
+        if original:
+            nav.append('<a href="#original">'+tr("原文","Original")+'</a>')
+        if aid_links:
+            branches_html += '<div class="aidLinks">'+' '.join(aid_links)+'</div>'
+        aid_list = ''.join('<li>'+a+'</li>' for a in aids+nav)
+        if aid_list:
+            aid_list = '<div class="aidTitle">'+tr("阅读辅助","Reading tools")+'</div><ul>'+aid_list+'</ul>'
+        prefix = ''.join('<span hidden class="prefix">'+label+'</span>' for label in labels[:-1])
+        root = title.replace("\n",tr(""," ")) if structured else labels[-1]
+        note = '<div class="basis">'+plain(data["split"])+'</div>' if structured else ''
+        outline = (prefix + '<ul><li class="root"><a href="#overview" data-label="'+labels[-1]+'">'
+                   + root + '</a>'+note+outline+'</li></ul>'+aid_list)
+        name = tr("本文目录","Article") if library_path else tr("知识树","Map")
+        tools = '<button class="folderToggle" aria-controls="atlas" aria-expanded="false">'+name+'</button>'
+        folderbar = ('<div class="folderBar wrap" role="navigation" aria-label="'+tr("阅读路径","Reading path")+'">'
+                     + '<div class="folderPath"></div><div class="atlas" id="atlas" aria-label="'+name+'" role="group" hidden>'
+                     + outline + '</div></div>')
         if prefs:
             tools += prefs.replace(tr("按概念调整解释","Adjust explanations"),tr("偏好","Settings"))
             prefs = ""
@@ -454,10 +510,17 @@ def build(data, profile=None, theme=None, scene=None, backdrop=None, design=None
         js += "\n;" + extension("script.js")
     intro = (f'<div class="hero">{sky}<div class="intro"><div class="topic">{plain(data["topic"])}</div>'
              + f'<h1>{headline}</h1><p class="answer">{rich(data["answer"])}</p>'
-             + f'<p class="why">{rich(data["why"])}</p><div class="actions">{jump}{prefs}</div></div>{feature}</div>')
+             + f'<p class="why">{rich(data["why"])}</p><div class="actions">{jump}{prefs}</div></div>{roadmap}{feature}</div>')
+    if library_path:
+        parts = [f'<a href="knowledge.html#{plain(key)}">{plain(label)}</a>' for key,label in library_path]
+        network = ('<a class="openNetwork" href="knowledge-network.html#'+plain(library_path[-1][0])+'">'
+                   + tr("知识网络","Network")+' ↗</a>')
+        folderbar = ('<div role="navigation" class="wrap subjectPath" aria-label="'+tr("知识体系","Subjects")+'">'
+                     + '<span aria-hidden="true">／</span>'.join(parts) + network + '</div>' + folderbar)
+        css += "\n" + load("subjects.css")
     return Template(load("page.html")).substitute(
         lang=tr('zh-CN','en'), title=title, scene=scene, theme=theme, original=original,
-        content=content.replace("$intro",intro,1), tools=tools, tree=' class="tree wrap"' if tree else ' class="wrap"',
+        content=content.replace("$intro",intro,1), tools=tools, folderbar=folderbar, tree=' class="tree wrap"' if tree else ' class="wrap"',
         brand=tr("回答透镜","Answer Lens"), outline=tr("阅读路线","Outline"),
         brief=tr("速读","Brief"), full=tr("精读","Full"), back=tr("回到开头","Back to top"),
         close=tr('关闭','Close'), css=css, js=js)
@@ -474,12 +537,21 @@ if __name__ == "__main__":
     parser.add_argument("--design",type=Path,help="Local, trusted custom cover, styles and JS. Review before use.")
     parser.add_argument("--images",type=Path,help="Approved folder of local images for visual blocks")
     parser.add_argument("--backdrop",type=Path,help="Optional local cover image (JSON image_alt required except cosmos)")
+    parser.add_argument("--library",type=Path,default=Path("learning"))
+    parser.add_argument("--node",help="Link this local copy to a subject in the project knowledge index")
     args = parser.parse_args()
     try:
         check(args.output.suffix.lower()=='.html' and args.output.resolve()!=args.input.resolve(),
               "Provide a separate .html output")
         profile = json.loads(args.profile.read_text(encoding="utf-8")) if args.profile else None
-        page = build(json.loads(args.input.read_text(encoding="utf-8")), profile, args.theme, args.scene, args.backdrop, args.design, args.images)
+        from catalog import INDEX_NAMES
+        check(args.output.name.lower() not in INDEX_NAMES, "Reserved library index name")
+        library_path = None
+        if args.node:
+            from catalog import trail
+            library_path = trail(args.library,args.node)
+        page = build(json.loads(args.input.read_text(encoding="utf-8")), profile, args.theme, args.scene,
+                     args.backdrop,args.design,args.images,library_path)
         args.output.write_text(page, encoding="utf-8")
         print(args.output)
     except (KeyError, TypeError, ValueError, AttributeError, OSError, OverflowError) as exc:

@@ -8,6 +8,12 @@ A Codex skill for interactive explanations and guided learning. Explore one bran
 
 ## 先体验
 
+**[下载离线知识网络示例](https://github.com/Peiyuan-Wang/answer-lens/releases/latest/download/network-demo.zip)** · [查看分类依据](examples/network/taxonomy.json) · [查看关联说明](examples/network/relations.json)
+
+完整解压后打开 `network-demo/knowledge-network.html`。从「信息价值」出发，点「分类指标」预览传感器判对率和扫描收益的区别。切到「全库总览」看两者从哪里分叉，再点击节点切换中心。点「阅读文章」试试巡检车选路实验。通过页顶的分类路径，可以返回上级并查看哪些主题还有待补充。
+
+这组示例包含四篇文章和两个索引页，需保留在同一文件夹中。下方另有四篇可单独分享的文章。
+
 下载任一 HTML 文件，用浏览器打开。正文、图表和交互都可离线使用，打开外部参考文献需要联网。
 
 | 示例 | 可以试什么 | 生成输入 |
@@ -51,11 +57,23 @@ $answer-lens 认知拓展。结合我提供的学习笔记，选一个能联系�
 
 在自己生成并登记的文章中，答完可把结果短码交回 Codex，或在对话中直接答题。首次反馈用于建议同领域下一篇的难度，复练不会覆盖首次记录。下载的公开样例可独立评分，无需建立个人学习库。
 
+**建立项目知识库**
+
+```text
+$answer-lens 按要解决的问题整理本项目的文章。每层说明分类依据，保留待补主题。画出知识网络，解释跨分支关联，再让我从任一节点跳到相关文章。
+```
+
+已有知识库时，可以继续输入 `$answer-lens 结合已有知识库给我拓展一个新知识，展示它在整个体系中的位置及与其他知识的关联。` 分类树记录文章的主要位置，网络补充有理由的跨分支联系。待补标记只说明还没有专题文章。
+
 ## 本地生成
 
 Python 3.9+ 标准库即可运行。克隆仓库后，在仓库根目录执行以下命令。
 
 ```sh
+# 生成公开示例知识库，打开 outputs/network-demo/knowledge-network.html
+python3 -B examples/build_network.py
+
+# 生成四篇独立网页
 python3 -B skills/answer-lens/scripts/render.py examples/inspection.json inspection.html
 python3 -B skills/answer-lens/scripts/render.py examples/inspection-tree.json inspection-tree.html
 python3 -B skills/answer-lens/scripts/render.py examples/world-models-tree.json world-models-tree.html --design examples/world-models
@@ -65,10 +83,12 @@ python3 -B skills/answer-lens/scripts/audit.py inspection.html inspection-tree.h
 
 根据主题选择实验台、数据报告、长文或纸张版式，也可明确指定深空风格。可用流程图、思维导图、条件分支、时间线、表格、统计图、插图和自定义交互。树状导读把不同路径封装在一个 HTML 文件里，支持前进、后退和带位置的链接。
 
-[网页输入格式](skills/answer-lens/references/web.md) · [树状导读](skills/answer-lens/references/tree.md) · [自定义设计](skills/answer-lens/references/design.md) · [学习记录与难度调整](skills/answer-lens/references/learning.md)
+[分类、归档与知识网络](skills/answer-lens/references/catalog.md) · [网页输入格式](skills/answer-lens/references/web.md) · [树状导读](skills/answer-lens/references/tree.md) · [自定义设计](skills/answer-lens/references/design.md) · [学习记录与难度调整](skills/answer-lens/references/learning.md)
 
 ## 数据与分享
 
+- 项目的分类依据和关联说明分别保存在 `learning/taxonomy.json` 和可选的 `learning/relations.json`。目录与网络会显示库中的主题、问题、关系和文章标题。分享前检查这些内容。只分享单篇时，省略 `--node` 重新生成，并检查自定义设计是否仍引用其他页面。
+- `examples/build_network.py` 只使用仓库中的示例输入，不读取个人学习记录。示例输出目录专用于演示，重复运行会更新其中的同名网页。
 - `learn.py preview` 不登记文章。`issue` 默认在当前项目的 `learning/history.json` 记录选题、日期、来源和答案索引。`answer` 登记首次提交的答题结果。不同项目可通过 `--library` 指定同一个学习库。
 - 内置网页不会自动上传答题结果或阅读偏好。分享之前检查网页内嵌的原文、插图和个性化信息。仅使用已审查的 `--design` 目录，其中的脚本会在浏览器里执行。
 - 静态检查能发现部分结构和链接问题。文章论点与来源是否相符、实际数据是否准确，仍需逐项核对。
