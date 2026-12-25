@@ -82,6 +82,8 @@ def choose_theme(data, theme=None, scene=None):
         return selected
     if scene or (theme is None and data.get("scene") not in (None, "none")):
         return "cosmos"  # legacy inputs that explicitly asked for a sky scene
+    if "board" in data:
+        return "report"
     vis = data.get("visual", {})
     kinds = {view.get("type") for view in vis.get("views", [])}
     if "scrub" in vis or kinds.intersection({"bars", "grid", "table"}):
@@ -171,6 +173,8 @@ def build(data, profile=None, theme=None, scene=None, backdrop=None, design=None
             check(key in glossary, f"Undefined term: {key}")
             anchor, title, _ = glossary[key]
             hint = plain(hints.get(key, terms[key]))
+            if not en:
+                hint = re.sub(r"(?<!。)。$", "", hint.rstrip()) or hint
             note = f'（{hint}）' if not en else f' ({hint})'
             return f'<a class="term" href="#{anchor}">{title}</a><span class="hint" hidden>{note}</span>'
         plain(s)
@@ -285,6 +289,15 @@ def build(data, profile=None, theme=None, scene=None, backdrop=None, design=None
             return f'<details><summary>{plain(title)}</summary><p>{rich(text)}</p></details>'
         raise ValueError(f"Unknown block: {k}")
 
+    has_board = False
+    def evidence(part):
+        nonlocal has_board
+        if "board" not in part:
+            return ""
+        from logic import board
+        has_board = True
+        return board(part["board"],rich)
+
     def key_text(part):
         key = f'<p>{rich(part["key"])}</p>'
         if "if_known" in part:
@@ -294,8 +307,18 @@ def build(data, profile=None, theme=None, scene=None, backdrop=None, design=None
                    f'<p hidden>{rich(text)}</p></div>')
         return key
 
-    sections = items(data["sections"])
+    mode = data.get("structure","auto")
+    check(mode in ("board","single","tree","article","auto"),"Unknown structure")
+    single = mode in ("single","board") or (mode=="auto" and "board" in data and not data.get("sections"))
+    check(mode!="board" or "board" in data,"structure=board requires a board")
     lesson = data.get("lesson")
+    if single:
+        check(data.get("sections",[])==[] and "children" not in data and "split" not in data,
+              "Use sections only with tree or article")
+        check(lesson is None,"Use structure=tree for lessons")
+        sections = []
+    else:
+        sections = items(data["sections"])
     if lesson is not None:
         lesson_metadata(data)
         sections = sections + [dict(title=tr("三题自测","Check your understanding"),
@@ -321,8 +344,6 @@ def build(data, profile=None, theme=None, scene=None, backdrop=None, design=None
                 + tr('离线页面不会自动回传。把这行发给回答透镜，下次选题可参考首次作答。','Offline only. Send this line to Answer Lens to inform future lessons.')
                 + '<code></code></div></form>')
 
-    mode = data.get("structure","auto")
-    check(mode in ("tree","article","auto"), "Unknown structure")
     nested = any("children" in part for part in sections)
     check(not (nested and mode=="article"), "Use tree for nested sections")
     tree = nested or mode=="tree"
@@ -337,6 +358,9 @@ def build(data, profile=None, theme=None, scene=None, backdrop=None, design=None
             if "children" in part:
                 yield from collect(items(part["children"]),pos)
     destinations = dict(collect(sections)) if tree else {}
+    root_board = evidence(data)
+    check(isinstance(data.get("body", []), list), "Top-level body must be a list")
+    root_body = ''.join(block(b) for b in data.get("body", []))
     nav, chapters = [], []
     if not tree:
         for n, part in enumerate(sections, 1):
@@ -345,7 +369,7 @@ def build(data, profile=None, theme=None, scene=None, backdrop=None, design=None
             body = ''.join(block(b) for b in part.get("body", []))
             lead = figure(part["visual"]) if "visual" in part else ""
             chapters.append(f'<section id="s{n}"><h2 data-index="{n:02}">{head}</h2>'
-                            + key_text(part) + lead + extension(f"section-{n}.html") + supplement(part)
+                            + key_text(part) + evidence(part) + lead + extension(f"section-{n}.html") + supplement(part)
                             + f'<div class="depth">{body}</div></section>')
     extra, original = '', ''
     if glossary:
@@ -363,7 +387,7 @@ def build(data, profile=None, theme=None, scene=None, backdrop=None, design=None
     if (space or theme=="studio") and '\n' in title:
         first,last=title.split('\n',1)
         headline = first+'<br><em>'+last+'</em>'
-    elif theme == "report" or space:
+    elif (theme == "report" or space) and not root_board:
         raw_title = data["title"]
         number = re.search(r"[0-9]+(?:[.][0-9]+)?%?", raw_title)
         if number:
@@ -386,13 +410,17 @@ def build(data, profile=None, theme=None, scene=None, backdrop=None, design=None
         css += load("layouts.css")
     feature = f'<div class="cover">{cover}</div>' if cover else ("" if space else visual)
     chart = visual if space or cover else ""
-    if not tree and theme=="studio" and not feature:
+    if not single and not tree and theme=="studio" and not feature:
         feature = '<div class="map">' + ''.join(nav[:len(data["sections"])]) + '</div>'
     jump = ""
-    if not tree and (space or theme=="studio"):
+    if not single and not tree and (space or theme=="studio"):
         label = plain(data.get("jump",tr("探索图解","Explore") if chart else tr("开始阅读","Read")))
         jump = f'<a class="jump" href="#reading">{label} <span>↓</span></a>'
     tools = folderbar = roadmap = ""
+    if not single:
+        root_body += supplement(data)
+        root_detail = ('<div class="rootDetail">'+root_body+'</div>') if root_body else ''
+        chart = (root_board if tree else "") + chart + root_detail
     if tree:
         css += "\n" + load("tree.css")
         js += "\n;" + load("tree.js")
@@ -455,14 +483,14 @@ def build(data, profile=None, theme=None, scene=None, backdrop=None, design=None
                     other = f'<a href="#{route(path+(n+1,))}">{plain(parts[n]["title"])} →</a>'
                 pages[idx] = (f'<article class="lensPage node" id="{ident}" tabindex="-1">'
                               + crumbs + f'<div class="number">{badge}</div><h2>{head}</h2>' + context
-                              + key_text(part) + lead + custom + supplement(part) + child
+                              + key_text(part) + evidence(part) + lead + custom + supplement(part) + child
                               + f'<div class="depth">{body}</div><div class="turn">{up}{other}</div></article>')
             mark = '<div class="basis">'+split+'</div>' if structured else ''
             kind = 'branches logic' if structured else 'branches'
             return (mark + f'<div class="{kind}">'+''.join(links)+'</div>', '<ul>'+''.join(outline)+'</ul>')
 
         branches_html, outline = branches(sections,data)
-        if structured and theme == "report":
+        if structured and theme == "report" and not root_board and not root_body:
             roadmap, branches_html = branches_html, ""
         # Use one outline for both the folder menu and the current path.
         labels = [plain(label) for label in items(data["topic_path"])] if "topic_path" in data else [
@@ -499,30 +527,46 @@ def build(data, profile=None, theme=None, scene=None, backdrop=None, design=None
             extra = extra.replace('<section id="original">','<section id="original" class="lensPage node" tabindex="-1">')
         content = ('<div class="lensPage" id="overview" tabindex="-1">$intro'
                    + chart + branches_html + '</div>'+''.join(pages)+extra)
+    elif single:
+        support = chart + root_body + supplement(data) + extra
+        content = '$intro'+root_board+('<article class="continuation">'+support+'</article>' if support else '')
     else:
-        content = ('$intro<div class="layout" id="reading"><nav><b>'+tr("阅读路线","Outline")+'</b>'
+        content = ('$intro'+root_board+'<div class="layout" id="reading"><nav><b>'+tr("阅读路线","Outline")+'</b>'
                    + ''.join(nav)+'</nav><article>'+chart+''.join(chapters)+extra+'</article></div>')
+    if has_board or single:
+        css += "\n" + load("logic.css")
+    if has_board:
+        js += "\n" + load("logic.js")
     if lesson is not None:
         css += "\n" + load("quiz.css")
         js += "\n;" + load("quiz.js")
     if design:
         css += "\n" + extension("style.css")
         js += "\n;" + extension("script.js")
+    why = f'<p class="why">{rich(data["why"])}</p>' if not single or "why" in data else ""
     intro = (f'<div class="hero">{sky}<div class="intro"><div class="topic">{plain(data["topic"])}</div>'
              + f'<h1>{headline}</h1><p class="answer">{rich(data["answer"])}</p>'
-             + f'<p class="why">{rich(data["why"])}</p><div class="actions">{jump}{prefs}</div></div>{roadmap}{feature}</div>')
+             + f'{why}<div class="actions">{jump}{prefs}</div></div>{roadmap}{feature}</div>')
     if library_path:
         parts = [f'<a href="knowledge.html#{plain(key)}">{plain(label)}</a>' for key,label in library_path]
         network = ('<a class="openNetwork" href="knowledge-network.html#'+plain(library_path[-1][0])+'">'
                    + tr("知识网络","Network")+' ↗</a>')
+        network += ('<a class="openSpatial" href="knowledge-3d.html#'+plain(library_path[-1][0])+'">'
+                    + tr("3D 关系","3D graph")+' ↗</a>')
         folderbar = ('<div role="navigation" class="wrap subjectPath" aria-label="'+tr("知识体系","Subjects")+'">'
                      + '<span aria-hidden="true">／</span>'.join(parts) + network + '</div>' + folderbar)
         css += "\n" + load("subjects.css")
+    layout = "tree wrap" if tree else "wrap"
+    if single:
+        layout = "single wrap" + (" withBoard" if root_board else "")
+    modes = ('' if single else '<div class="modes"><button aria-pressed="false">'
+             + tr("速读","Brief") + '</button><button aria-pressed="true">'
+             + tr("精读","Full") + '</button></div>')
     return Template(load("page.html")).substitute(
         lang=tr('zh-CN','en'), title=title, scene=scene, theme=theme, original=original,
-        content=content.replace("$intro",intro,1), tools=tools, folderbar=folderbar, tree=' class="tree wrap"' if tree else ' class="wrap"',
+        content=content.replace("$intro",intro,1), tools=tools, folderbar=folderbar, tree=f' class="{layout}"',
         brand=tr("回答透镜","Answer Lens"), outline=tr("阅读路线","Outline"),
-        brief=tr("速读","Brief"), full=tr("精读","Full"), back=tr("回到开头","Back to top"),
+        modes=modes, back=tr("回到开头","Back to top"),
         close=tr('关闭','Close'), css=css, js=js)
 
 
@@ -531,6 +575,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--no-reader",action="store_true",help="Ignore synchronized reader signals")
     parser.add_argument("--profile", type=Path, help="Optional exported, domain-specific preferences")
     parser.add_argument("--theme",choices=THEMES)
     parser.add_argument("--scene",choices=["orbit","eclipse","still"])
@@ -550,8 +595,14 @@ if __name__ == "__main__":
         if args.node:
             from catalog import trail
             library_path = trail(args.library,args.node)
-        page = build(json.loads(args.input.read_text(encoding="utf-8")), profile, args.theme, args.scene,
+        data = json.loads(args.input.read_text(encoding="utf-8"))
+        if args.node and profile is None and not args.no_reader:
+            from sync import profile as reader_profile
+            profile = reader_profile(args.library,data)
+        page = build(data, profile, args.theme, args.scene,
                      args.backdrop,args.design,args.images,library_path)
+        from readback import warn
+        warn(page)
         args.output.write_text(page, encoding="utf-8")
         print(args.output)
     except (KeyError, TypeError, ValueError, AttributeError, OSError, OverflowError) as exc:

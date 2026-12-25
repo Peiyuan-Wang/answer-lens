@@ -1,0 +1,89 @@
+/* Same-page evidence. Keep column headers, group names and row labels attached. */
+main.single .continuation,.rootDetail{max-width:780px;margin:22px auto 35px}
+main.single .continuation>*+*,.rootDetail>*+*{margin-top:18px}
+main.withBoard .actions:empty{display:none}
+main.withBoard .hero .intro:only-child{max-width:none}
+body:is(.paper,.report) main.withBoard .hero{padding:clamp(25px,3vw,42px) 0 10px;border:none}
+body:is(.paper,.report) main.withBoard .hero .intro{display:block}
+body:is(.paper,.report) main.withBoard .hero h1{margin:6px 0 12px;font:600 clamp(16px,1.5vw,21px)/1.5 var(--sans,sans-serif);color:var(--quiet);letter-spacing:0}
+body:is(.paper,.report) main.withBoard .hero h1 em{font:inherit;color:inherit}
+body:is(.paper,.report) main.withBoard .hero p.answer{font-size:clamp(25px,2.85vw,40px);font-weight:700;line-height:1.45;max-width:100%;text-wrap:balance;letter-spacing:-.025em}
+body:is(.paper,.report) main.withBoard .hero p.answer strong{color:var(--green)}
+body:is(.paper,.report) main.withBoard .hero p.why{max-width:60em;margin-top:10px;line-height:1.75}
+body:is(.paper,.report) main.withBoard .hero .intro .topic{margin:0}
+body:is(.paper,.report) main.withBoard .continuation{margin-left:0}
+.evidenceBoard{min-width:0;width:100%;margin:18px 0 32px;counter-reset:panel;--tint:color-mix(in srgb,var(--green) 7%,var(--paper))}
+main .evidenceBoard figure.logicPanel{border:0;border-top:1px solid var(--ink);border-radius:0;margin:0;padding:18px 0 0;box-shadow:none;min-width:0;background:transparent;counter-increment:panel}
+main .evidenceBoard figure.logicPanel+figure.logicPanel{margin-top:28px}
+main .evidenceBoard figure.logicPanel figcaption{font:680 clamp(17px,1.45vw,21px)/1.55 var(--sans,sans-serif);color:var(--ink);letter-spacing:0;margin:0 0 15px;display:flex;gap:14px;align-items:baseline;text-align:left}
+.evidenceBoard figcaption:before{flex:none;white-space:nowrap;content:counter(panel,decimal-leading-zero);color:var(--green);font:600 14px/1.6 var(--mono,monospace);letter-spacing:.04em}
+main .logicPanel .caption{border:0;margin:12px 0 0;padding:0;color:var(--quiet);font-size:15.5px;line-height:1.7;text-align:left}
+main .logicPanel strong{color:var(--green);font-weight:750}
+.matrixPort{overflow:auto;max-height:73vh;scrollbar-color:var(--quiet) transparent;overscroll-behavior-inline:contain}
+main .matrixPort table{width:100%;border-collapse:separate;border-spacing:0;line-height:1.6;font-size:clamp(15px,1.21vw,17px);font-variant-numeric:tabular-nums;text-align:left;color:var(--ink)}
+main .matrixPort :is(th,td){min-width:7em;padding:12px 15px;background:var(--paper);border:0;border-bottom:1px solid var(--rule);text-align:start;vertical-align:middle}
+main .matrixPort th[scope=col]{position:sticky;top:0;z-index:2;font-size:.93em;font-weight:620;background:var(--ink);color:var(--paper);white-space:nowrap}
+main .matrixPort th[scope=rowgroup]{background:var(--tint);color:var(--green);font-weight:650;border:0;padding-block:7px}
+main .matrixPort th[scope=rowgroup] span{position:sticky;left:12px}
+main .matrixPort th[scope=row],main .matrixPort thead th:first-child{position:sticky;left:0;z-index:1;min-width:6em;max-width:15em;box-shadow:1px 0 var(--rule)}
+main .matrixPort thead th:first-child{z-index:3}
+.matrixPort tbody tr:hover :is(th[scope=row],td),.matrixPort tbody tr:focus-within :is(th[scope=row],td){background:var(--tint)}
+.logicMap,.logicSteps{font-size:16px;line-height:1.65;text-align:left}
+.logicSteps,.logicMap ul{list-style:none;padding:0;margin:0}
+.logicSteps{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:32px;counter-reset:step}
+.logicSteps.frame{grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:16px}
+.logicSteps>li{position:relative;margin:0;padding:15px 17px;background:var(--tint);counter-increment:step}
+.logicSteps>li>div:first-child{color:var(--green);font-weight:680;margin-bottom:5px}
+.logicSteps.frame>li{border-top:3px solid var(--green)}
+.logicSteps.flow>li>div:first-child:before{content:counter(step) " / ";font:600 .8em var(--mono,monospace)}
+.logicSteps.flow>li+li:before{position:absolute;left:-32px;top:50%;transform:translateY(-50%);color:var(--green);content:"→";width:32px;text-align:center}
+.logicSteps.flow.vertical{display:flex;flex-direction:column}
+.logicSteps.flow.vertical>li+li:before{content:"↓";top:-16px;left:16px}
+.logicMap{display:grid;grid-template-columns:minmax(6em,19%) minmax(0,1fr);align-items:center}
+.logicRoot{background:var(--ink);color:var(--paper);padding:14px;text-align:center;font-weight:660;border-radius:4px}
+.logicRoot :is(a,strong){color:inherit}
+.logicMap>ul{position:relative;padding-left:42px}
+.logicMap>ul:before,.logicMap>ul>li:before{content:"";position:absolute;top:50%;left:0;width:21px;border-top:1px solid var(--green)}
+.logicMap>ul>li{position:relative;display:grid;grid-template-columns:minmax(6em,21%) minmax(0,1fr);align-items:center;gap:16px;padding:5px 0;margin:0}
+.logicMap>ul>li:before{left:-21px}
+.logicMap>ul>li:after{content:"";position:absolute;inset:0 auto 0 -21px;border-left:1px solid var(--green)}
+.logicMap>ul>li:first-child:after{top:50%}
+.logicMap>ul>li:last-child:after{bottom:50%}
+.logicMap>ul>li>div{background:var(--tint);color:var(--green);font-weight:670;padding:10px 14px;border-left:3px solid currentColor}
+.logicMap li ul{display:flex;gap:5px 25px;flex-wrap:wrap}
+.logicMap li li{margin:0}
+.logicMap li li+li:before{content:"·";display:inline-block;margin-left:-15px;width:15px;color:var(--green)}
+@media(max-width:780px){
+ .logicSteps.flow{display:flex;flex-direction:column;gap:26px}
+ .logicSteps.flow>li+li:before,.logicSteps.flow.vertical>li+li:before{content:"↓";top:-13px;left:16px}
+ .logicMap{display:block}
+ .logicMap>ul{padding-left:22px}
+ .logicMap>ul:before{display:none}
+ .logicMap>ul>li{display:block;padding:8px 0 4px}
+ .logicMap>ul>li:first-child:after{top:0}
+ .logicMap>ul>li:last-child:after{bottom:calc(100% - 29px)}
+ .logicMap>ul>li:before{top:29px}
+ .logicMap li ul{display:block;margin:5px 0 0 14px}
+ .logicMap li li+li:before{display:none}
+ main .matrixPort :is(th,td){padding:9px 8px;min-width:6.45em}
+ main .matrixPort th[scope=col]{font-size:14px}
+ main .matrixPort th[scope=row],main .matrixPort thead th:first-child{min-width:5.5em;max-width:30vw;white-space:normal}
+ main .matrixPort tbody th[scope=rowgroup] span{left:10px}
+ .logicSteps,.logicMap{font-size:15px}
+}
+@media print{
+ .matrixPort{max-height:none;overflow:visible}
+ main .matrixPort :is(th,td){position:static!important;min-width:0!important;padding:4px;white-space:normal!important;color:#111!important;background:white!important;font-size:9pt}
+ .logicRoot{background:none;color:#111}
+ main .evidenceBoard figure.logicPanel{break-inside:auto}
+ .matrixPort tr,.logicSteps li,.logicMap li{break-inside:avoid}
+}
+
+.matrixHint{font-size:13px;color:var(--quiet);margin:-6px 0 8px;line-height:1.5}
+main .evidenceBoard .logicPanel .logicSteps>li{text-align:start;border-radius:3px}
+main .logicPanel figcaption:before{overflow-wrap:normal;word-break:keep-all}
+main .logicPanel .logicMap li li{padding:0}
+main .matrixPort th[scope=row] .hint{font-size:.85em}
+body.paper main.single.withBoard{max-width:1160px}
+body.paper main.withBoard .hero{display:block}
+@media print{.matrixHint{display:none}}

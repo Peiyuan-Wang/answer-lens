@@ -1,0 +1,653 @@
+{
+  "nodes": [
+    {
+      "id": "home",
+      "parent": null,
+      "title": "知识库",
+      "question": "软件工程包含哪些知识？",
+      "basis": "按软件工程实践要解决的问题分类。"
+    },
+    {
+      "id": "requirements",
+      "parent": "home",
+      "title": "需求与验收",
+      "question": "怎样确定软件解决了用户的实际问题？",
+      "basis": "按需求与验收中要完成的任务细分。"
+    },
+    {
+      "id": "requirements-1",
+      "parent": "requirements",
+      "title": "需求发现",
+      "question": "需求发现涉及哪些概念？",
+      "basis": "按需求发现所涉及的概念和方法细分。"
+    },
+    {
+      "id": "requirements-1-1",
+      "parent": "requirements-1",
+      "title": "访谈",
+      "question": "怎样理解访谈？"
+    },
+    {
+      "id": "requirements-1-2",
+      "parent": "requirements-1",
+      "title": "现场观察",
+      "question": "怎样理解现场观察？"
+    },
+    {
+      "id": "requirements-2",
+      "parent": "requirements",
+      "title": "问题界定",
+      "question": "问题界定涉及哪些概念？",
+      "basis": "按问题界定所涉及的概念和方法细分。"
+    },
+    {
+      "id": "requirements-2-1",
+      "parent": "requirements-2",
+      "title": "利益相关者",
+      "question": "怎样理解利益相关者？"
+    },
+    {
+      "id": "requirements-2-2",
+      "parent": "requirements-2",
+      "title": "业务目标",
+      "question": "怎样理解业务目标？"
+    },
+    {
+      "id": "requirements-2-3",
+      "parent": "requirements-2",
+      "title": "范围边界",
+      "question": "怎样理解范围边界？"
+    },
+    {
+      "id": "requirements-3",
+      "parent": "requirements",
+      "title": "需求表达",
+      "question": "需求表达涉及哪些概念？",
+      "basis": "按需求表达所涉及的概念和方法细分。"
+    },
+    {
+      "id": "requirements-3-1",
+      "parent": "requirements-3",
+      "title": "用户故事",
+      "question": "怎样理解用户故事？"
+    },
+    {
+      "id": "requirements-3-2",
+      "parent": "requirements-3",
+      "title": "用例",
+      "question": "怎样理解用例？"
+    },
+    {
+      "id": "requirements-3-3",
+      "parent": "requirements-3",
+      "title": "业务规则",
+      "question": "怎样理解业务规则？"
+    },
+    {
+      "id": "requirements-3-4",
+      "parent": "requirements-3",
+      "title": "质量属性",
+      "question": "怎样理解质量属性？"
+    },
+    {
+      "id": "requirements-4",
+      "parent": "requirements",
+      "title": "验收设计",
+      "question": "验收设计涉及哪些概念？",
+      "basis": "按验收设计所涉及的概念和方法细分。"
+    },
+    {
+      "id": "requirements-4-1",
+      "parent": "requirements-4",
+      "title": "验收条件",
+      "question": "怎样理解验收条件？"
+    },
+    {
+      "id": "requirements-4-2",
+      "parent": "requirements-4",
+      "title": "反例",
+      "question": "怎样理解反例？"
+    },
+    {
+      "id": "requirements-4-3",
+      "parent": "requirements-4",
+      "title": "追踪矩阵",
+      "question": "怎样理解追踪矩阵？"
+    },
+    {
+      "id": "architecture",
+      "parent": "home",
+      "title": "架构与设计",
+      "question": "怎样让模块在变化中保持清晰的职责？",
+      "basis": "按架构与设计中要完成的任务细分。"
+    },
+    {
+      "id": "architecture-1",
+      "parent": "architecture",
+      "title": "职责划分",
+      "question": "职责划分涉及哪些概念？",
+      "basis": "按职责划分所涉及的概念和方法细分。"
+    },
+    {
+      "id": "architecture-1-1",
+      "parent": "architecture-1",
+      "title": "内聚",
+      "question": "怎样理解内聚？"
+    },
+    {
+      "id": "architecture-1-2",
+      "parent": "architecture-1",
+      "title": "耦合",
+      "question": "怎样理解耦合？"
+    },
+    {
+      "id": "architecture-2",
+      "parent": "architecture",
+      "title": "接口设计",
+      "question": "接口设计涉及哪些概念？",
+      "basis": "按接口设计所涉及的概念和方法细分。"
+    },
+    {
+      "id": "architecture-2-1",
+      "parent": "architecture-2",
+      "title": "前置条件",
+      "question": "怎样理解前置条件？"
+    },
+    {
+      "id": "architecture-2-2",
+      "parent": "architecture-2",
+      "title": "后置条件",
+      "question": "怎样理解后置条件？"
+    },
+    {
+      "id": "architecture-2-3",
+      "parent": "architecture-2",
+      "title": "版本兼容",
+      "question": "怎样理解版本兼容？"
+    },
+    {
+      "id": "architecture-3",
+      "parent": "architecture",
+      "title": "架构组织",
+      "question": "架构组织涉及哪些概念？",
+      "basis": "按架构组织所涉及的概念和方法细分。"
+    },
+    {
+      "id": "architecture-3-1",
+      "parent": "architecture-3",
+      "title": "分层架构",
+      "question": "怎样理解分层架构？"
+    },
+    {
+      "id": "architecture-3-2",
+      "parent": "architecture-3",
+      "title": "事件驱动",
+      "question": "怎样理解事件驱动？"
+    },
+    {
+      "id": "architecture-3-3",
+      "parent": "architecture-3",
+      "title": "模块化单体",
+      "question": "怎样理解模块化单体？"
+    },
+    {
+      "id": "architecture-3-4",
+      "parent": "architecture-3",
+      "title": "微服务",
+      "question": "怎样理解微服务？"
+    },
+    {
+      "id": "architecture-4",
+      "parent": "architecture",
+      "title": "设计演化",
+      "question": "设计演化涉及哪些概念？",
+      "basis": "按设计演化所涉及的概念和方法细分。"
+    },
+    {
+      "id": "architecture-4-1",
+      "parent": "architecture-4",
+      "title": "技术债务",
+      "question": "怎样理解技术债务？"
+    },
+    {
+      "id": "architecture-4-2",
+      "parent": "architecture-4",
+      "title": "重构",
+      "question": "怎样理解重构？"
+    },
+    {
+      "id": "architecture-4-3",
+      "parent": "architecture-4",
+      "title": "依赖倒置",
+      "question": "怎样理解依赖倒置？"
+    },
+    {
+      "id": "implementation",
+      "parent": "home",
+      "title": "编码与协作",
+      "question": "多人怎样在同一份代码上安全地工作？",
+      "basis": "按编码与协作中要完成的任务细分。"
+    },
+    {
+      "id": "implementation-1",
+      "parent": "implementation",
+      "title": "代码表达",
+      "question": "代码表达涉及哪些概念？",
+      "basis": "按代码表达所涉及的概念和方法细分。"
+    },
+    {
+      "id": "implementation-1-1",
+      "parent": "implementation-1",
+      "title": "命名",
+      "question": "怎样理解命名？"
+    },
+    {
+      "id": "implementation-1-2",
+      "parent": "implementation-1",
+      "title": "类型标注",
+      "question": "怎样理解类型标注？"
+    },
+    {
+      "id": "implementation-2",
+      "parent": "implementation",
+      "title": "版本控制",
+      "question": "版本控制涉及哪些概念？",
+      "basis": "按版本控制所涉及的概念和方法细分。"
+    },
+    {
+      "id": "implementation-2-1",
+      "parent": "implementation-2",
+      "title": "分支",
+      "question": "怎样理解分支？"
+    },
+    {
+      "id": "implementation-2-2",
+      "parent": "implementation-2",
+      "title": "合并",
+      "question": "怎样理解合并？"
+    },
+    {
+      "id": "implementation-2-3",
+      "parent": "implementation-2",
+      "title": "变基",
+      "question": "怎样理解变基？"
+    },
+    {
+      "id": "implementation-3",
+      "parent": "implementation",
+      "title": "协作审查",
+      "question": "协作审查涉及哪些概念？",
+      "basis": "按协作审查所涉及的概念和方法细分。"
+    },
+    {
+      "id": "implementation-3-1",
+      "parent": "implementation-3",
+      "title": "变更说明",
+      "question": "怎样理解变更说明？"
+    },
+    {
+      "id": "implementation-3-2",
+      "parent": "implementation-3",
+      "title": "差异审阅",
+      "question": "怎样理解差异审阅？"
+    },
+    {
+      "id": "implementation-3-3",
+      "parent": "implementation-3",
+      "title": "同行评审",
+      "question": "怎样理解同行评审？"
+    },
+    {
+      "id": "implementation-3-4",
+      "parent": "implementation-3",
+      "title": "合并规则",
+      "question": "怎样理解合并规则？"
+    },
+    {
+      "id": "implementation-4",
+      "parent": "implementation",
+      "title": "自动构建",
+      "question": "自动构建涉及哪些概念？",
+      "basis": "按自动构建所涉及的概念和方法细分。"
+    },
+    {
+      "id": "implementation-4-1",
+      "parent": "implementation-4",
+      "title": "依赖锁定",
+      "question": "怎样理解依赖锁定？"
+    },
+    {
+      "id": "implementation-4-2",
+      "parent": "implementation-4",
+      "title": "编译",
+      "question": "怎样理解编译？"
+    },
+    {
+      "id": "implementation-4-3",
+      "parent": "implementation-4",
+      "title": "持续集成",
+      "question": "怎样理解持续集成？"
+    },
+    {
+      "id": "verification",
+      "parent": "home",
+      "title": "测试与验证",
+      "question": "怎样发现程序行为与预期之间的差异？",
+      "basis": "按测试与验证中要完成的任务细分。"
+    },
+    {
+      "id": "verification-1",
+      "parent": "verification",
+      "title": "测试预言",
+      "question": "测试预言涉及哪些概念？",
+      "basis": "按测试预言所涉及的概念和方法细分。"
+    },
+    {
+      "id": "verification-1-1",
+      "parent": "verification-1",
+      "title": "断言",
+      "question": "怎样理解断言？"
+    },
+    {
+      "id": "verification-1-2",
+      "parent": "verification-1",
+      "title": "参考实现",
+      "question": "怎样理解参考实现？"
+    },
+    {
+      "id": "verification-2",
+      "parent": "verification",
+      "title": "用例设计",
+      "question": "用例设计涉及哪些概念？",
+      "basis": "按用例设计所涉及的概念和方法细分。"
+    },
+    {
+      "id": "verification-2-1",
+      "parent": "verification-2",
+      "title": "边界值",
+      "question": "怎样理解边界值？"
+    },
+    {
+      "id": "verification-2-2",
+      "parent": "verification-2",
+      "title": "等价类",
+      "question": "怎样理解等价类？"
+    },
+    {
+      "id": "verification-2-3",
+      "parent": "verification-2",
+      "title": "决策表",
+      "question": "怎样理解决策表？"
+    },
+    {
+      "id": "verification-3",
+      "parent": "verification",
+      "title": "测试范围",
+      "question": "测试范围涉及哪些概念？",
+      "basis": "按测试范围所涉及的概念和方法细分。"
+    },
+    {
+      "id": "verification-3-1",
+      "parent": "verification-3",
+      "title": "单元测试",
+      "question": "怎样理解单元测试？"
+    },
+    {
+      "id": "verification-3-2",
+      "parent": "verification-3",
+      "title": "集成测试",
+      "question": "怎样理解集成测试？"
+    },
+    {
+      "id": "verification-3-3",
+      "parent": "verification-3",
+      "title": "系统测试",
+      "question": "怎样理解系统测试？"
+    },
+    {
+      "id": "verification-3-4",
+      "parent": "verification-3",
+      "title": "验收测试",
+      "question": "怎样理解验收测试？"
+    },
+    {
+      "id": "verification-4",
+      "parent": "verification",
+      "title": "回归防护",
+      "question": "回归防护涉及哪些概念？",
+      "basis": "按回归防护所涉及的概念和方法细分。"
+    },
+    {
+      "id": "verification-4-1",
+      "parent": "verification-4",
+      "title": "失败复现",
+      "question": "怎样理解失败复现？"
+    },
+    {
+      "id": "verification-4-2",
+      "parent": "verification-4",
+      "title": "回归测试",
+      "question": "怎样理解回归测试？"
+    },
+    {
+      "id": "verification-4-3",
+      "parent": "verification-4",
+      "title": "覆盖率",
+      "question": "怎样理解覆盖率？"
+    },
+    {
+      "id": "data",
+      "parent": "home",
+      "title": "数据与并发",
+      "question": "多个请求同时改变状态时怎样保持一致性？",
+      "basis": "按数据与并发中要完成的任务细分。"
+    },
+    {
+      "id": "data-1",
+      "parent": "data",
+      "title": "数据建模",
+      "question": "数据建模涉及哪些概念？",
+      "basis": "按数据建模所涉及的概念和方法细分。"
+    },
+    {
+      "id": "data-1-1",
+      "parent": "data-1",
+      "title": "实体",
+      "question": "怎样理解实体？"
+    },
+    {
+      "id": "data-1-2",
+      "parent": "data-1",
+      "title": "关系",
+      "question": "怎样理解关系？"
+    },
+    {
+      "id": "data-2",
+      "parent": "data",
+      "title": "完整性约束",
+      "question": "完整性约束涉及哪些概念？",
+      "basis": "按完整性约束所涉及的概念和方法细分。"
+    },
+    {
+      "id": "data-2-1",
+      "parent": "data-2",
+      "title": "主键",
+      "question": "怎样理解主键？"
+    },
+    {
+      "id": "data-2-2",
+      "parent": "data-2",
+      "title": "外键",
+      "question": "怎样理解外键？"
+    },
+    {
+      "id": "data-2-3",
+      "parent": "data-2",
+      "title": "唯一约束",
+      "question": "怎样理解唯一约束？"
+    },
+    {
+      "id": "data-3",
+      "parent": "data",
+      "title": "并发控制",
+      "question": "并发控制涉及哪些概念？",
+      "basis": "按并发控制所涉及的概念和方法细分。"
+    },
+    {
+      "id": "data-3-1",
+      "parent": "data-3",
+      "title": "互斥锁",
+      "question": "怎样理解互斥锁？"
+    },
+    {
+      "id": "data-3-2",
+      "parent": "data-3",
+      "title": "乐观锁",
+      "question": "怎样理解乐观锁？"
+    },
+    {
+      "id": "data-3-3",
+      "parent": "data-3",
+      "title": "隔离级别",
+      "question": "怎样理解隔离级别？"
+    },
+    {
+      "id": "data-3-4",
+      "parent": "data-3",
+      "title": "死锁检测",
+      "question": "怎样理解死锁检测？"
+    },
+    {
+      "id": "data-4",
+      "parent": "data",
+      "title": "消息处理",
+      "question": "消息处理涉及哪些概念？",
+      "basis": "按消息处理所涉及的概念和方法细分。"
+    },
+    {
+      "id": "data-4-1",
+      "parent": "data-4",
+      "title": "重试",
+      "question": "怎样理解重试？"
+    },
+    {
+      "id": "data-4-2",
+      "parent": "data-4",
+      "title": "幂等",
+      "question": "怎样理解幂等？"
+    },
+    {
+      "id": "data-4-3",
+      "parent": "data-4",
+      "title": "去重",
+      "question": "怎样理解去重？"
+    },
+    {
+      "id": "operations",
+      "parent": "home",
+      "title": "发布与运行",
+      "question": "系统上线后怎样及时发现和处理故障？",
+      "basis": "按发布与运行中要完成的任务细分。"
+    },
+    {
+      "id": "operations-1",
+      "parent": "operations",
+      "title": "发布策略",
+      "question": "发布策略涉及哪些概念？",
+      "basis": "按发布策略所涉及的概念和方法细分。"
+    },
+    {
+      "id": "operations-1-1",
+      "parent": "operations-1",
+      "title": "蓝绿部署",
+      "question": "怎样理解蓝绿部署？"
+    },
+    {
+      "id": "operations-1-2",
+      "parent": "operations-1",
+      "title": "金丝雀发布",
+      "question": "怎样理解金丝雀发布？"
+    },
+    {
+      "id": "operations-2",
+      "parent": "operations",
+      "title": "运行观测",
+      "question": "运行观测涉及哪些概念？",
+      "basis": "按运行观测所涉及的概念和方法细分。"
+    },
+    {
+      "id": "operations-2-1",
+      "parent": "operations-2",
+      "title": "日志",
+      "question": "怎样理解日志？"
+    },
+    {
+      "id": "operations-2-2",
+      "parent": "operations-2",
+      "title": "指标",
+      "question": "怎样理解指标？"
+    },
+    {
+      "id": "operations-2-3",
+      "parent": "operations-2",
+      "title": "链路追踪",
+      "question": "怎样理解链路追踪？"
+    },
+    {
+      "id": "operations-3",
+      "parent": "operations",
+      "title": "服务目标",
+      "question": "服务目标涉及哪些概念？",
+      "basis": "按服务目标所涉及的概念和方法细分。"
+    },
+    {
+      "id": "operations-3-1",
+      "parent": "operations-3",
+      "title": "可用性",
+      "question": "怎样理解可用性？"
+    },
+    {
+      "id": "operations-3-2",
+      "parent": "operations-3",
+      "title": "尾延迟",
+      "question": "怎样理解尾延迟？"
+    },
+    {
+      "id": "operations-3-3",
+      "parent": "operations-3",
+      "title": "错误预算",
+      "question": "怎样理解错误预算？"
+    },
+    {
+      "id": "operations-3-4",
+      "parent": "operations-3",
+      "title": "告警阈值",
+      "question": "怎样理解告警阈值？"
+    },
+    {
+      "id": "operations-4",
+      "parent": "operations",
+      "title": "故障恢复",
+      "question": "故障恢复涉及哪些概念？",
+      "basis": "按故障恢复所涉及的概念和方法细分。"
+    },
+    {
+      "id": "operations-4-1",
+      "parent": "operations-4",
+      "title": "回滚",
+      "question": "怎样理解回滚？"
+    },
+    {
+      "id": "operations-4-2",
+      "parent": "operations-4",
+      "title": "备份恢复",
+      "question": "怎样理解备份恢复？"
+    },
+    {
+      "id": "operations-4-3",
+      "parent": "operations-4",
+      "title": "故障复盘",
+      "question": "怎样理解故障复盘？"
+    }
+  ]
+}

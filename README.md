@@ -2,7 +2,7 @@
 
 把复杂回答变成能动手探索的导读。先看结论和基本架构，再点进感兴趣的分支。遇到陌生概念可以就地查词，熟悉的基础解释可以跳过。想主动学点新东西时，输入 `$answer-lens 认知拓展`。
 
-A Codex skill for interactive explanations and guided learning. Explore one branch at a time, adjust explanations by concept, and test your understanding in a self-contained HTML file.
+A Codex skill for interactive explanations and guided learning. Import selected materials, explore your knowledge base in 2D or 3D, and test your understanding in offline HTML.
 
 [下载技能安装包](https://github.com/Peiyuan-Wang/answer-lens/releases/latest/download/answer-lens.zip) · [查看版本更新](https://github.com/Peiyuan-Wang/answer-lens/releases/latest) · [技能说明](skills/answer-lens/SKILL.md)
 
@@ -10,9 +10,15 @@ A Codex skill for interactive explanations and guided learning. Explore one bran
 
 **[下载离线知识网络示例](https://github.com/Peiyuan-Wang/answer-lens/releases/latest/download/network-demo.zip)** · [查看分类依据](examples/network/taxonomy.json) · [查看关联说明](examples/network/relations.json)
 
-完整解压后打开 `network-demo/knowledge-network.html`。从「信息价值」出发，点「分类指标」预览传感器判对率和扫描收益的区别。切到「全库总览」看两者从哪里分叉，再点击节点切换中心。点「阅读文章」试试巡检车选路实验。通过页顶的分类路径，可以返回上级并查看哪些主题还有待补充。
+完整解压后，选择一个入口。请保留文件夹结构，方便在分类目录、关系图和文章之间跳转。
 
-这组示例包含四篇文章和两个索引页，需保留在同一文件夹中。下方另有四篇可单独分享的文章。
+| 打开文件 | 可以试什么 |
+| --- | --- |
+| `network-demo/knowledge-3d.html` | 点「决策理论」展开下一级，再点「信息价值」，查看它与世界模型、分类指标和规划的联系。 |
+| `network-demo/six-groups/knowledge-3d.html` | 用[软件工程模拟数据](examples/six-groups/taxonomy.json)体验 6 个一级群落、102 个节点。点「测试与验证」进入二级分类。 |
+| `network-demo/knowledge-network.html` | 从「信息价值」预览「分类指标」，对比分类路径，再打开巡检车选路实验。 |
+
+**3D 图怎样读？** 同屏的群落代表同一级分类，节点越小，细分越深。点类名展开下一层，点具体知识点看直接关联。拖动空白处旋转，滚轮或双指缩放。用 `Aa` 调整文字密度，右上角可以切换深色和纸白。图中位置只用于排版。
 
 下载任一 HTML 文件，用浏览器打开。正文、图表和交互都可离线使用，打开外部参考文献需要联网。
 
@@ -65,13 +71,28 @@ $answer-lens 按要解决的问题整理本项目的文章。每层说明分类�
 
 已有知识库时，可以继续输入 `$answer-lens 结合已有知识库给我拓展一个新知识，展示它在整个体系中的位置及与其他知识的关联。` 分类树记录文章的主要位置，网络补充有理由的跨分支联系。待补标记只说明还没有专题文章。
 
+**同步资料和浏览知识网**
+
+```text
+$answer-lens 同步知识库
+```
+
+随后上传论文、笔记、作品或对话导出。Codex 从指定材料中提取有出处的摘记，校验后更新项目知识库。需要先检查时可加「只预览」，不希望更新画像时可加「只入库」。收藏或上传资料本身不能证明已经掌握其中的知识。
+
+```text
+$answer-lens 打开 3D 知识网，从一级分类开始。让我逐级进入分支，再查看某个知识点的跨领域关联。
+```
+
 ## 本地生成
 
 Python 3.9+ 标准库即可运行。克隆仓库后，在仓库根目录执行以下命令。
 
 ```sh
-# 生成公开示例知识库，打开 outputs/network-demo/knowledge-network.html
+# 生成两套公开示例，打开 outputs/network-demo/knowledge-3d.html
 python3 -B examples/build_network.py
+
+# 生成同页表格、框架图和流程图示例
+python3 -B skills/answer-lens/scripts/logic_demo.py outputs/logic-demo
 
 # 生成四篇独立网页
 python3 -B skills/answer-lens/scripts/render.py examples/inspection.json inspection.html
@@ -83,10 +104,11 @@ python3 -B skills/answer-lens/scripts/audit.py inspection.html inspection-tree.h
 
 根据主题选择实验台、数据报告、长文或纸张版式，也可明确指定深空风格。可用流程图、思维导图、条件分支、时间线、表格、统计图、插图和自定义交互。树状导读把不同路径封装在一个 HTML 文件里，支持前进、后退和带位置的链接。
 
-[分类、归档与知识网络](skills/answer-lens/references/catalog.md) · [网页输入格式](skills/answer-lens/references/web.md) · [树状导读](skills/answer-lens/references/tree.md) · [自定义设计](skills/answer-lens/references/design.md) · [学习记录与难度调整](skills/answer-lens/references/learning.md)
+[资料同步](skills/answer-lens/references/sync.md) · [分类、归档与知识网络](skills/answer-lens/references/catalog.md) · [同页图表](skills/answer-lens/references/board.md) · [网页输入格式](skills/answer-lens/references/web.md) · [树状导读](skills/answer-lens/references/tree.md) · [自定义设计](skills/answer-lens/references/design.md) · [学习记录与难度调整](skills/answer-lens/references/learning.md)
 
 ## 数据与分享
 
+- 同步时，项目下的 `learning/sources.json` 可包含资料摘记和读者画像证据。分类目录也可能展示摘记。请将个人学习库和索引留在本机，公开演示可用仓库内的示例重新生成。
 - 项目的分类依据和关联说明分别保存在 `learning/taxonomy.json` 和可选的 `learning/relations.json`。目录与网络会显示库中的主题、问题、关系和文章标题。分享前检查这些内容。只分享单篇时，省略 `--node` 重新生成，并检查自定义设计是否仍引用其他页面。
 - `examples/build_network.py` 只使用仓库中的示例输入，不读取个人学习记录。示例输出目录专用于演示，重复运行会更新其中的同名网页。
 - `learn.py preview` 不登记文章。`issue` 默认在当前项目的 `learning/history.json` 记录选题、日期、来源和答案索引。`answer` 登记首次提交的答题结果。不同项目可通过 `--library` 指定同一个学习库。

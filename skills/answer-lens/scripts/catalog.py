@@ -23,7 +23,18 @@ def read(path):
     return json.loads(path.read_text(encoding='utf8'))
 
 
-INDEX_NAMES = ('knowledge.html','knowledge-network.html')
+INDEX_NAMES = ('knowledge.html','knowledge-network.html','knowledge-3d.html')
+
+
+def check_destinations(directory):
+    """Refuse to replace an existing unrelated file when upgrading old libraries."""
+    for name in INDEX_NAMES:
+        dst=directory/name
+        require(not dst.is_symlink() and (not dst.exists() or dst.is_file()),'Invalid output: '+name)
+        if name==INDEX_NAMES[2] and dst.exists():
+            with dst.open('rb') as f:
+                require(b'<meta name="generator" content="Answer Lens 3D">' in f.read(1024),
+                        'knowledge-3d.html already exists and is not a generated index. Use another directory.')
 
 
 def attach_relations(library,nodes):
@@ -165,6 +176,19 @@ def index(library, records, directory, pending=None):
         title=re.sub(r'(?<=[一-龥，。！？])\n(?=[一-龥])','',title).replace('\n',' ')
         nodes[key]['articles'].append([title,quote(name)])
     require(not set(placements)-seen, 'Stale article IDs in placements: '+str(set(placements)-seen))
+    sources = library/'sources.json'
+    if sources.exists():
+        require(not sources.is_symlink(), 'Unexpected sources symlink')
+        for source in read(sources):
+            if source.get('superseded'):
+                continue
+            for note in source['notes']:
+                key = note['node']
+                require(key in nodes and key!='home','Unknown note subject: '+str(key))
+                excerpt = [text(source['title']),text(note['where']),text(note['point'])]
+                notes = nodes[key].setdefault('notes',[])
+                if excerpt not in notes:
+                    notes.append(excerpt)
     return nodes
 
 
@@ -178,12 +202,19 @@ def page(nodes):
 
 
 def pages(nodes):
-    graph = (ASSETS/'network.html').read_text(encoding='utf8').replace('/*DATA*/',embed(nodes))
-    return {INDEX_NAMES[0]:page(nodes), INDEX_NAMES[1]:graph}
+    network = {k:{field:v for field,v in n.items() if field!='notes'} for k,n in nodes.items()}
+    for key,n in nodes.items():
+        if n.get('notes'):
+            network[key]['noteCount'] = len(n['notes'])
+    data = embed(network)
+    graph = (ASSETS/'network.html').read_text(encoding='utf8').replace('/*DATA*/',data)
+    spatial = (ASSETS/'network3d.html').read_text(encoding='utf8').replace('/*DATA*/',data)
+    return {INDEX_NAMES[0]:page(nodes), INDEX_NAMES[1]:graph, INDEX_NAMES[2]:spatial}
 
 
 def publish(directory,documents):
     import tempfile,os
+    check_destinations(directory)
     directory.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory(dir=directory) as tmp:
         for name in INDEX_NAMES:
@@ -209,6 +240,7 @@ if __name__=='__main__':
         gaps = [n['id'] for n in rows.values() if not n['articles'] and not n['children']]
         print(f'{len(rows)-1} subjects, {len(records)} articles, {len(gaps)} empty leaves')
         print('Gaps:',', '.join(gaps))
+        check_destinations(args.directory)
         if not args.check:
             publish(args.directory,pages(rows))
             for name in INDEX_NAMES:

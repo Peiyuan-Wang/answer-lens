@@ -1,0 +1,39 @@
+{
+  "links": [
+    {
+      "left": "requirements-4-1",
+      "right": "verification-3-4",
+      "type": "检验",
+      "question": "验收测试怎样使用验收条件？",
+      "why": "验收条件说明结果要满足什么要求，验收测试把这些要求转成可执行的检查。"
+    },
+    {
+      "left": "implementation-4-3",
+      "right": "verification-4-2",
+      "type": "执行",
+      "question": "集成代码时怎样尽早发现旧错误？",
+      "why": "让持续集成在提交后运行回归测试，可以尽早发现已修复的缺陷再次出现。"
+    },
+    {
+      "left": "data-4-1",
+      "right": "operations-3-2",
+      "type": "影响",
+      "question": "重试为什么可能让少数请求等得更久？",
+      "why": "需要重试的请求会多花等待和执行时间。重试过多时，新增负载还会延长队列。"
+    },
+    {
+      "left": "architecture-2-3",
+      "right": "operations-4-1",
+      "type": "约束",
+      "question": "旧版服务能否重新接管流量？",
+      "why": "如果新版写入的数据无法被旧版读取，直接回滚可能导致请求失败。"
+    },
+    {
+      "left": "requirements-3-4",
+      "right": "operations-3-1",
+      "type": "量化",
+      "question": "如何把“稳定”写成能检查的要求？",
+      "why": "给定统计周期和成功请求的定义后，可以用可用性目标描述可靠性要求的一部分。"
+    }
+  ]
+}

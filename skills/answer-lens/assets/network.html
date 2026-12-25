@@ -105,12 +105,25 @@ aside{padding:17px}aside h2{margin:8px 0 6px;font-size:23px}aside p{font-size:14
 #topic{overflow-wrap:anywhere}.routes{overflow-wrap:anywhere;min-width:0}
 #forest{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
 @media(max-width:365px){.brand svg{display:none}.views button{padding:5px}.top{gap:4px}}
+#network3d{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 11px;border:1px solid var(--rule);border-radius:7px;font-weight:600;white-space:nowrap}
+#network3d:hover{background:var(--mint);color:var(--green);border-color:var(--green)}
+.preview3d{display:inline-block;font-size:14px;padding-block:9px;overflow-wrap:anywhere}
+@media(max-width:680px){
+  .top{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px 13px;padding-block:9px}
+  .tools{display:contents}
+  .tools>a{display:inline-flex;align-items:center;min-height:40px}
+  .views{grid-column:1/-1}
+  .views button{flex:1;min-height:36px}
+  .brand{overflow-wrap:anywhere}
+  #network3d{padding-inline:8px;gap:4px}
+}
+@media(max-width:360px){.top{column-gap:6px}.brand{letter-spacing:0}}
 </style>
 </head>
 <body>
 <header><div class="wrap top">
 <div class="brand"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 36 36" fill="none"><path d="M3 7L15 10V31L3 28ZM33 7L21 10V31L33 28Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M18 0Q18 6 25 6Q18 6 18 13Q18 6 11 6Q18 6 18 0Z" fill="currentColor"/></svg>回答透镜<span>知识网络</span></div>
-<div class="tools"><a id="catalog" href="knowledge.html">知识库 ↗</a><div class="views"><button id="localBtn" aria-pressed="true">局部关系</button><button id="allBtn" aria-pressed="false">全库总览</button></div></div>
+<div class="tools"><a id="catalog" href="knowledge.html">知识库 ↗</a><a id="network3d" href="knowledge-3d.html#home"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 21 7v10l-9 5-9-5V7L12 2ZM3 7l9 5 9-5m-9 5v10"/></svg>3D 知识网</a><div class="views"><button id="localBtn" aria-pressed="true">局部关系</button><button id="allBtn" aria-pressed="false">全库总览</button></div></div>
 </div></header>
 <main class="wrap">
 <nav class="trail" aria-label="当前位置"></nav>
@@ -214,8 +227,12 @@ function draw(){
  const article=$('#article')
  const catalog='knowledge.html#'+current
  $('#catalog').href=catalog
+ const spatial=$('#network3d')
+ spatial.href='knowledge-3d.html#'+current
+ spatial.title=current==='home'?'查看全库':'查看「'+n.title+'」'
+ spatial.setAttribute('aria-label','3D 知识网 · '+spatial.title)
  article.href=n.articles.length===1?n.articles[0][1]:catalog
- article.textContent=n.articles.length===1?'阅读文章 ↗':n.articles.length?'查看 '+n.articles.length+' 篇 ↗':'查看分类 ↗'
+ article.textContent=n.articles.length===1?'阅读文章 ↗':n.articles.length?'查看 '+n.articles.length+' 篇 ↗':n.noteCount?'查看资料 ↗':'查看分类 ↗'
  document.title=n.title+' · 知识网络'
  showAll(false);displayGroup(Math.floor(neighbors.indexOf(preferred)/5),preferred)
 }
@@ -227,7 +244,7 @@ function preview(){
  const b=e.k
  const tag=add(side,'div',null,'row')
  add(tag,'span',e.kind==='test'?'建议关联 · '+e.label:e.kind==='semantic'?'概念关联 · '+e.label:'分类关系 · '+e.label,'type')
- add(tag,'small',N(b).articles.length?'已有文章':N(b).children.length?'分类':'待补主题','count')
+ add(tag,'small',N(b).articles.length?'已有文章':N(b).noteCount?'已有资料':N(b).children.length?'分类':'待补主题','count')
  add(side,'h2',e.head)
  add(side,'p',e.why)
  if(e.extra.length){
@@ -263,6 +280,9 @@ function preview(){
    add(box,'small',cls==='from'?'当前':'预览')
   }
  }
+ const previewLink=add(side,'a','在 3D 知识网中查看「'+short(b)+'」 ↗','preview3d')
+ previewLink.href='knowledge-3d.html#'+b
+ previewLink.setAttribute('aria-label','在 3D 知识网中查看「'+title(b)+'」')
  $('#move').textContent='移到「'+short(b)+'」 →'
  $('#move').onclick=()=>go(b)
  for(const item of items){
@@ -318,7 +338,7 @@ function paint(){
   shape(g,'title',{},title(k))
   shape(g,'rect',{x:-width/2,y:-height/2,width,height,rx:mini?12:16})
   shape(g,'text',{y:-1,style:'font-size:'+(mini?14:17)+'px'},short(k,mini?8:10))
-  shape(g,'text',{y:mini?16:21,class:'status',style:'font-size:'+(mini?10.5:12)+'px'},N(k).articles.length?'●  已有文章':N(k).children.length?'◇  分类':'○  待补')
+  shape(g,'text',{y:mini?16:21,class:'status',style:'font-size:'+(mini?10.5:12)+'px'},N(k).articles.length?'●  已有文章':N(k).noteCount?'◇  资料':N(k).children.length?'◇  分类':'○  待补')
  }
  shape(svg,'circle',{cx:x,cy:y,r:R,fill:'#103f37',stroke:'#fff','stroke-width':3})
  shape(svg,'text',{x,y:y-(mini?10:16),fill:'#abd7c7','font-size':mini?10:12},'当前')

@@ -28,7 +28,13 @@ def main():
         articles.append(dict(id=stem, title=data["title"], file=filename, node=node))
     nodes = catalog.index(LIBRARY, articles, directory)
     catalog.publish(directory, catalog.pages(nodes))
+    # Keep the synthetic six-group example and its navigation separate.
+    sample = directory / "six-groups"
+    groups = catalog.index(EXAMPLES / "six-groups", [], sample)
+    catalog.publish(sample, catalog.pages(groups))
+    print(directory / "knowledge-3d.html")
     print(directory / "knowledge-network.html")
+    print(sample / "knowledge-3d.html")
 
 
 if __name__ == "__main__":

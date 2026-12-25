@@ -56,6 +56,7 @@ def main():
         p=sub.add_parser(action)
         p.add_argument('input',type=Path)
         p.add_argument('output',type=Path)
+        p.add_argument('--no-reader',action='store_true',help='Ignore synchronized reader signals')
         p.add_argument('--node',help='Stable node ID from taxonomy.json for a local article')
         for name in ('design','profile','images','backdrop'):
             p.add_argument('--'+name,type=Path)
@@ -92,6 +93,9 @@ def main():
     library_path=catalog.trail(args.library,args.node) if args.node else None
     if library_path:
         record['node']=args.node
+        if profile is None and not args.no_reader:
+            from sync import profile as reader_profile
+            profile=reader_profile(args.library,data)
     check(args.output.name.lower() not in catalog.INDEX_NAMES,'Reserved library index name')
     html=build(data,profile=profile,design=args.design,images=args.images,backdrop=args.backdrop,
                library_path=library_path)
@@ -99,6 +103,8 @@ def main():
     report.feed(html)
     errors=report.finish()
     check(not errors,str(errors))
+    from readback import warn
+    warn(html)
     check(args.output.suffix.lower()=='.html' and args.output.resolve()!=args.input.resolve(), 'Use a separate HTML output')
     args.output.parent.mkdir(parents=True,exist_ok=True)
     if args.command=='issue':
@@ -106,6 +112,7 @@ def main():
         record.update(day=today,file=args.output.name)
         if library_path:
             rows=catalog.index(args.library,history+[record],args.output.parent,pending=args.output.name)
+            catalog.check_destinations(args.output.parent)
             documents=catalog.pages(rows)
         with args.output.open('x',encoding='utf8') as out:
             out.write(html)
